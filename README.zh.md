@@ -1,5 +1,7 @@
 # agent-temp-hygiene
 
+> **这是一个 SKILL** —— `seat-temp-gc`，通用（harness-agnostic）的席位临时目录卫生技能。本仓库是它的规则、实现、矩阵与验收套件。
+
 [![Conformance](https://github.com/elvuel/agent-temp-hygiene/actions/workflows/conformance.yml/badge.svg)](https://github.com/elvuel/agent-temp-hygiene/actions/workflows/conformance.yml)
 ![Platforms](https://img.shields.io/badge/platforms-windows%20%7C%20macOS%20%7C%20linux-blue)
 ![Impls](https://img.shields.io/badge/impls-PowerShell%205.1%20%7C%20POSIX%20sh%20%7C%20Python3-informational)

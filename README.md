@@ -1,5 +1,7 @@
 # agent-temp-hygiene
 
+> **This is a SKILL** — `seat-temp-gc`, a harness-agnostic seat temp hygiene skill. The repo is its rule, implementations, matrix and test suite.
+
 [![Conformance](https://github.com/elvuel/agent-temp-hygiene/actions/workflows/conformance.yml/badge.svg)](https://github.com/elvuel/agent-temp-hygiene/actions/workflows/conformance.yml)
 ![Platforms](https://img.shields.io/badge/platforms-windows%20%7C%20macOS%20%7C%20linux-blue)
 ![Impls](https://img.shields.io/badge/impls-PowerShell%205.1%20%7C%20POSIX%20sh%20%7C%20Python3-informational)
