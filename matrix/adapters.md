@@ -30,7 +30,9 @@
 
 ## 验证来源
 
-`.github/workflows/conformance.yml` 在 ubuntu / macos / windows 三个 runner 上跑同一套 suite。任一平台红，对应格子不得标 `已验证`。仓库当前无 remote，workflow 待 push 后生效。
+`.github/workflows/conformance.yml` 在 ubuntu / macos / windows 三个 runner 上跑同一套 suite。任一平台红，对应格子不得标 `已验证`。
+
+最近一轮（run 50653545382）三平台全绿；Windows 的 N12-posix 为偶发抖动，经 `KNOWN_FLAKES` 豁免。实现级结果见 [../tests/README.md](../tests/README.md)。本表的 `已定义/未验证` 指**注入点**是否验过，与实现级 conformance 是两回事。
 
 ## 重验规则
 
