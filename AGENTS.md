@@ -37,6 +37,6 @@ python tests/conformance.py
 
 ## 提交与 CI
 
-- 提交信息一行主题，必要时正文列要点；结尾加 `Co-Authored-By: Claude Code <noreply@anthropic.com>`。
+- **自动提交时 commit message 必须用英文**（一行主题，必要时正文列要点）；人写的提交不限语言。结尾加 `Co-Authored-By: Claude Code <noreply@anthropic.com>`。
 - `.gitattributes` 固定 `.sh` 为 LF；别在 Windows 上把 shell 脚本存成 CRLF。
 - CI 在 ubuntu / macos / windows 三 runner 跑同一套 suite；任一平台红，对应矩阵格子不得标 `已验证`。
