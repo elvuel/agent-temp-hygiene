@@ -61,6 +61,16 @@ PowerShell hosts use `impl/powershell/seattemp.ps1`; POSIX hosts use `impl/posix
 
 Trigger wording is free; the skill is retrieved by its description, so mentioning seats / temp dirs / cleanup in conversation hits it.
 
+**Agreeing on cleanup mode**: state the convention at the start of a conversation or mid-way; the agent honors it for that session.
+
+> You: "for this session use <non-system-drive>/.seat-tmp as the temp root, not the system drive; no scheduled cleanup — reclaim on seat close; defer when referenced."
+> Agent: records session convention: Root=<non-system-drive>/.seat-tmp; trigger=seat finished + no live consumer; janitor scheduling off.
+
+> You: "change mid-way: this round's artifacts are big, add a scheduled fallback, sweep over-age items every 30 min."
+> Agent: appends convention: janitor -SweepTemp every 30 min; primary trigger unchanged.
+
+Precedence: explicit in-session convention > skill default (event-driven, no scheduling). With no convention, the skill default applies.
+
 ## Running conformance
 
 ```
