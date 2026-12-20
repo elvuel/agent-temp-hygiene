@@ -15,6 +15,7 @@ The rule originates from a real incident in [agent-registry](https://github.com/
 | [matrix/adapters.md](matrix/adapters.md) | Adapter matrix: per-harness injection point, dependencies, status, known failures. |
 | [tests/conformance.py](tests/conformance.py) | Behavioral conformance suite: at least one scenario per invariant, all three impls run against it. |
 | [.github/workflows/conformance.yml](.github/workflows/conformance.yml) | Same suite on ubuntu / macos / windows runners. |
+| [SKILL.md](SKILL.md) | Skill package: trigger conditions and call procedure, for harness retrieval. |
 
 ## Usage
 

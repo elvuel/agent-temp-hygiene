@@ -17,6 +17,7 @@ English: [README.en.md](README.en.md)
 | [matrix/adapters.md](matrix/adapters.md) | 适配矩阵：各 harness 注入点、依赖、状态、已知失败。 |
 | [tests/conformance.py](tests/conformance.py) | 行为验收套件：每条不变量至少一个场景，三实现同跑。 |
 | [.github/workflows/conformance.yml](.github/workflows/conformance.yml) | ubuntu / macos / windows 三 runner 跑同一套 suite。 |
+| [SKILL.md](SKILL.md) | 技能包：触发条件与调用程序，供 harness 检索调用。 |
 
 ## 用法
 
