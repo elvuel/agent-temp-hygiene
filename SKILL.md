@@ -1,0 +1,39 @@
+---
+name: seat-temp-gc
+description: Reclaim seat temp artifacts only when a seat has finished AND no live seat references its artifacts. Use when spawning/closing sub-agent seats that produce temp files, or when temp dirs are filling the system drive.
+---
+
+# Seat Temp GC
+
+Multi-seat agents produce temp artifacts (scratch scripts, test basetemp dirs, download caches, intermediate reports). Nothing reclaims them on seat close, so they fill the system drive and interrupt work. This skill reclaims them on the right trigger.
+
+## Trigger (dual, both required)
+
+Reclaim a seat's artifacts only when:
+
+1. the seat has **finished** its work, AND
+2. **no other live seat** references its artifacts.
+
+With live references, defer until the last consumer finishes. Never trigger by day or by drive — an event between two cleanups piles up, and non-system-drive directories fill just the same.
+
+## Procedure
+
+1. Land temp artifacts in `<Root>/seat-<seatId>/` (default `<workspace>/.seat-tmp`, non-system drive, gitignored). Never drop large artifacts into the system temp dir.
+2. Producer registers: `seattemp ref -Seat <id> -Dir <path>`.
+3. Consumer registers: `seattemp ref -Seat <producer> -Consumer <self>`.
+4. On seat completion: `seattemp gc -Seat <finished> -RunningSeats <live seat ids>`. No live reference deletes the seat dir and clears its ledger entry; with reference, keep.
+5. Optional fallback: `seattemp janitor -SweepTemp` sweeps over-age system-temp items. Not the primary mechanism.
+
+Root resolution: `-Root` → `$SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`. Ledger: `<Root>/ledger.json`, schema `<seatId> -> {dir, consumers[]}`.
+
+## Implementations
+
+`impl/` holds three reference implementations of one CLI contract: PowerShell 5.1, POSIX sh (needs jq), Python 3. Pick by host; on hosts without PowerShell or jq use Python. Reading a ledger written by another implementation must tolerate a BOM.
+
+## Invariants
+
+N1–N13 in `core/normative-core.md`, each with a falsification test. `tests/conformance.py` runs all three implementations against them; CI runs the same suite on ubuntu / macos / windows.
+
+## Not in this skill
+
+Concurrency caps, heartbeats, close-on-completion scheduling, artifact content semantics, cross-machine sync — owned by the scheduler.
