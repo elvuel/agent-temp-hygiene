@@ -18,6 +18,20 @@ Reclaim a seat's artifacts only when:
 
 With live references, defer until the last consumer finishes. Never trigger by day or by drive — an event between two cleanups piles up, and non-system-drive directories fill just the same.
 
+## Convention gate (precondition, runs on every activation)
+
+Before touching anything, check two conventions:
+
+1. **temp root** — where session temp artifacts land.
+2. **cleanup mode** — scheduled sweep, reclaim-on-seat-close, or harness-managed.
+
+Look for them in, in order: this session's earlier statements, then the harness's AGENTS.md / standing rules.
+
+- **Both present** → skip the gate, proceed silently.
+- **Either missing** → ask the user once, in one short question, offering defaults (root: `<cwd>/.seat-tmp`; mode: reclaim-on-seat-close, no scheduling). Do not proceed until answered. Do not re-ask about what is already stated.
+
+The gate is a question, not a command: it never deletes, registers, or sweeps before it passes.
+
 ## Procedure
 
 1. Land temp artifacts in `<Root>/seat-<seatId>/` (default `<workspace>/.seat-tmp`, non-system drive, gitignored). Never drop large artifacts into the system temp dir.
