@@ -27,6 +27,30 @@ seattemp janitor [-Root <path>] [-OlderThanDays <n>] [-SweepTemp] [-SweepOrphans
 
 Root resolution order: `-Root` → `$SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`. Temp artifacts go to `<Root>/seat-<seatId>/`; the ledger is `<Root>/ledger.json`.
 
+## Install & usage
+
+**As a SKILL (Claude Code)**: clone this repo and place `SKILL.md` in a skill search path, e.g. `.claude/skills/seat-temp-gc/SKILL.md`; or install the whole repo as a plugin. The description line is the retrieval entry point.
+
+**As a standing rule (any harness)**: paste the block from [seat-temp-policy.en.md](seat-temp-policy.en.md) into that harness's `AGENTS.md`.
+
+**As a CLI directly**: run any implementation; nothing to install.
+
+```
+# producer seat registers its artifact dir
+python impl/python/seattemp.py ref -Seat build -Dir ./work/tmp/build
+
+# consumer seat registers its dependency
+python impl/python/seattemp.py ref -Seat build -Consumer test
+
+# build finished, test still live → keep
+python impl/python/seattemp.py gc -Seat build -RunningSeats test
+
+# test finished too → reclaim
+python impl/python/seattemp.py gc -Seat build
+```
+
+PowerShell hosts use `impl/powershell/seattemp.ps1`; POSIX hosts use `impl/posix/seattemp.sh` (needs jq). Root defaults to `<cwd>/.seat-tmp`, overridable via `-Root` or `SEAT_TMP_ROOT`; prefer a non-system drive and gitignore it.
+
 ## Running conformance
 
 ```

@@ -29,6 +29,30 @@ seattemp janitor [-Root <path>] [-OlderThanDays <n>] [-SweepTemp] [-SweepOrphans
 
 Root 解析顺序：`-Root` → `$SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`。临时产物写 `<Root>/seat-<seatId>/`，账本在 `<Root>/ledger.json`。
 
+## 安装与使用
+
+**作为 SKILL（Claude Code）**：把本仓库 clone 后，将 `SKILL.md` 放入技能的检索路径，例如 `.claude/skills/seat-temp-gc/SKILL.md`；或整仓库作为 plugin 安装。description 行即检索入口。
+
+**作为常驻规则（任意 harness）**：把 [seat-temp-policy.en.md](seat-temp-policy.en.md) 里的 paste block 整块粘进该 harness 的 `AGENTS.md`。
+
+**作为 CLI 直接使用**：选一份实现执行，无需安装。
+
+```
+# 生产席位登记产物目录
+python impl/python/seattemp.py ref -Seat build -Dir ./work/tmp/build
+
+# 消费席位登记依赖
+python impl/python/seattemp.py ref -Seat build -Consumer test
+
+# build 完成、test 仍在场 → 保留
+python impl/python/seattemp.py gc -Seat build -RunningSeats test
+
+# test 也完成 → 回收
+python impl/python/seattemp.py gc -Seat build
+```
+
+PowerShell 宿主用 `impl/powershell/seattemp.ps1`，POSIX 宿主用 `impl/posix/seattemp.sh`（需 jq）。Root 默认 `<cwd>/.seat-tmp`，可用 `-Root` 或环境变量 `SEAT_TMP_ROOT` 覆盖；建议放非系统盘并加进 .gitignore。
+
 ## 跑验收
 
 ```
