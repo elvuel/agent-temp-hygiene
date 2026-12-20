@@ -21,6 +21,7 @@ All three implementations must expose the same verbs and flags:
 seattemp ref      -Seat <id> [-Dir <path>] [-Consumer <id>]... [-Root <path>]
 seattemp gc       -Seat <id> [-RunningSeats <id>]... [-Root <path>]
 seattemp janitor  [-Root <path>] [-OlderThanDays <n>] [-SweepTemp] [-SweepOrphans] [-DryRun]
+seattemp history  [-History <path>] [-Clear] [-Root <path>]
 ```
 
 ## 2. Invariants
@@ -66,8 +67,8 @@ Each must be falsifiable by at least one behavioral scenario; an invariant with 
 **N13 Observability** — success exits 0; lock timeout and unwritable Root exit non-zero with a readable error.
 *Falsified by: a failure path still returning 0.*
 
-**N14 History log** — on successful reclaim, append one line to `<Root>/history.log`: ISO timestamp, seatId, removed dir, consumers at reclaim time. Append-only; the ledger remains the sole source of truth for current state.
-*Falsified by: a reclaim that leaves no line in history.log, or a line for a non-reclaim (dry-run, deferred, unknown seat).*
+**N14 History log** — on successful reclaim, append one line to the history file: ISO timestamp, seatId, removed dir, consumers at reclaim time. Append-only; the ledger remains the sole source of truth for current state. The history path defaults to `<Root>/history.log` and may be overridden (`-History` / `SEAT_HISTORY`), e.g. to the installed skill's directory for cross-session retention. `seattemp history -Clear` removes it; `seattemp history` prints it.
+*Falsified by: a reclaim that leaves no line in history, or a line for a non-reclaim (dry-run, deferred, unknown seat); or `-Clear` leaving the file.*
 
 ## 3. Ledger schema
 

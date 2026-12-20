@@ -10,11 +10,11 @@ set -euo pipefail
 
 VERB="" SEAT="" DIR="" ROOT="" OLDER=7
 CONSUMERS=() RUNNING=()
-SWEEP_TEMP=0 SWEEP_ORPH=0 DRY=0
+SWEEP_TEMP=0 SWEEP_ORPH=0 DRY=0 HIST="" CLEAR=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    ref|gc|janitor) VERB="$1"; shift ;;
+    ref|gc|janitor|history) VERB="$1"; shift ;;
     -Seat) SEAT="${2:-}"; shift 2 ;;
     -Dir) DIR="${2:-}"; shift 2 ;;
     -Consumer) CONSUMERS+=("${2:-}"); shift 2 ;;
@@ -23,6 +23,8 @@ while [ $# -gt 0 ]; do
     -OlderThanDays) OLDER="${2:-7}"; shift 2 ;;
     -SweepTemp) SWEEP_TEMP=1; shift ;;
     -SweepOrphans) SWEEP_ORPH=1; shift ;;
+    -History) HIST="${2:-}"; shift 2 ;;
+    -Clear) CLEAR=1; shift ;;
     -DryRun) DRY=1; shift ;;
     *) echo "seattemp: unknown arg $1" >&2; exit 2 ;;
   esac
@@ -121,8 +123,17 @@ gc)
 
   jq --arg s "$SEAT" 'del(.[$s]) | with_entries(.value.consumers |= map(select(. != $s)))' \
     <<<"$CUR" > "$LP.tmp" && mv "$LP.tmp" "$LP"
-  # N14：追加历史行（只追加）
-  echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) seat=$SEAT dir=$DIRV consumers=$(echo $CONS | tr ' ' ',')" >> "$ROOT/history.log"
+  # N14：只有登记过的席位才算回收，才追加历史行
+  HP="${HIST:-$ROOT/history.log}"   # N14
+  mkdir -p "$(dirname "$HP")"
+  if jq -e --arg s "$SEAT" 'has($s)' <<<"$CUR" >/dev/null 2>&1; then
+    echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) seat=$SEAT dir=$DIRV consumers=$(echo $CONS | tr ' ' ',')" >> "$HP"
+  fi
+  ;;
+
+history)
+  HP="${HIST:-$ROOT/history.log}"   # N14
+  if [ "$CLEAR" -eq 1 ]; then rm -f "$HP"; elif [ -f "$HP" ]; then cat "$HP"; fi
   ;;
 
 janitor)

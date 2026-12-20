@@ -7,7 +7,9 @@
 #>
 [CmdletBinding()]
 param(
-  [Parameter(Mandatory)][ValidateSet('ref','gc','janitor')][string]$Verb,
+  [Parameter(Mandatory)][ValidateSet('ref','gc','janitor','history')][string]$Verb,
+  [string]$History,
+  [switch]$Clear,
   [string]$Seat,
   [string]$Dir,
   [string[]]$Consumer = @(),
@@ -129,13 +131,24 @@ switch ($Verb) {
       Remove-SeatDir -Target (Join-Path $Root ('seat-' + $Seat)) -IsDry:$DryRun   # N10
       if ($DryRun) { return }
 
-      if ($h.Contains($Seat)) { $h.Remove($Seat) }             # N7
+      $wasRegistered = $h.Contains($Seat)                       # N14: only a registered seat is a reclaim
+      if ($wasRegistered) { $h.Remove($Seat) }                  # N7
       foreach ($k in @($h.Keys)) {
         $h[$k].consumers = @($h[$k].consumers | Where-Object { $_ -ne $Seat })   # N7
       }
       Write-Ledger -Path $LedgerPath -Ledger $h
-      Add-Content -LiteralPath (Join-Path $Root 'history.log') -Value ("$(Get-Date -Format o) seat=$Seat dir=$dir consumers=$($consumers -join ',')")  # N14 append-only
+      if ($wasRegistered) {
+        $hp = if ($History) { $History } else { Join-Path $Root 'history.log' }   # N14
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $hp) | Out-Null
+        Add-Content -LiteralPath $hp -Value ("$(Get-Date -Format o) seat=$Seat dir=$dir consumers=$($consumers -join ',')")
+      }
     } finally { Release-SeatLock -Path $LockPath }
+  }
+
+  'history' {
+    $hp = if ($History) { $History } else { Join-Path $Root 'history.log' }   # N14
+    if ($Clear) { Remove-Item -LiteralPath $hp -Force -ErrorAction SilentlyContinue }
+    elseif (Test-Path -LiteralPath $hp) { Get-Content -LiteralPath $hp }
   }
 
   'janitor' {

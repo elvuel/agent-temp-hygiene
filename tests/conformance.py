@@ -210,6 +210,28 @@ def n14_history_log(t):
     assert "seat=h1" in log, log
 
 
+def n15_history_clear_and_override(t):
+    d = t.root / "out"
+    d.mkdir()
+    t.impl.run("ref", t.root, seat="h2", directory=str(d))
+    t.impl.run("gc", t.root, seat="h2")
+    assert "seat=h2" in (t.root / "history.log").read_text(encoding="utf-8-sig")
+    out = t.impl.run("history", t.root)
+    assert "seat=h2" in out.stdout
+    # 覆盖路径：写到别处（如技能安装目录），默认文件不动
+    alt = t.root / "skilldir" / "history.log"
+    t.impl.run("ref", t.root, seat="h3", directory=str(d), extra=["-History", str(alt)])
+    t.impl.run("gc", t.root, seat="h3", extra=["-History", str(alt)])
+    assert alt.exists(), "override history path not written"
+    assert "seat=h3" in alt.read_text(encoding="utf-8-sig")
+    # 未知席位不写历史（N14 证伪）
+    t.impl.run("gc", t.root, seat="nope")
+    assert "seat=nope" not in (t.root / "history.log").read_text(encoding="utf-8-sig")
+    # -Clear 清默认文件
+    t.impl.run("history", t.root, extra=["-Clear"])
+    assert not (t.root / "history.log").exists()
+
+
 SCENARIOS = [
     ("N1/N2", "产物登记", n1_n2_dir_recorded),
     ("N3", "依赖去重", n3_consumer_dedupe),
@@ -224,6 +246,7 @@ SCENARIOS = [
     ("N12", "并发不丢更新", n12_concurrent_refs),
     ("N13", "退出码", n13_exit_codes),
     ("N14", "历史日志", n14_history_log),
+    ("N14b", "历史清除与覆盖路径", n15_history_clear_and_override),
 ]
 
 
