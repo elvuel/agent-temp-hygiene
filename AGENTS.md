@@ -37,6 +37,7 @@ Missing dependencies are recorded as SKIP, never as PASS or FAIL. Known flakes a
 - **`set -e` kills the waiter**: `[ cond ] && cmd` as the last command of an if-body or function returns 1 when the condition is false, which kills the process. Append `|| true`.
 - **Unit mismatch**: if the lock wait counts milliseconds, do not compare it against a seconds threshold.
 - **stat race**: between the `-f` test and `stat` the lock may already be gone; an empty arithmetic expansion triggers `set -e`. Give stat a `|| echo 0` fallback.
+- **A statement on the line after a Chinese comment can be swallowed**: in `seattemp.ps1`, an `Add-Content`/`Write-*` call placed directly under a CJK comment line did not execute when run via a scriptblock; inserting any statement between comment and code fixed it. Keep CJK comments on their own line with code after a blank line, or put the comment at line end.
 - **PS 5.1 ledger carries a BOM**: `Set-Content -Encoding utf8` writes one; readers must use `utf-8-sig` / strip it.
 - **git-bash ≠ Linux bash**: the N12 flake appears only under git-bash; verify Linux locally with `wsl -e bash -c ...` (in WSL, put jq in `~/bin`; sudo wants a password).
 - **subprocess `bash` may resolve to WSL**: the suite prefers git bash via POSIX_BASH, overridable with `BASH_BIN`.
