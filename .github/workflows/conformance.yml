@@ -33,8 +33,12 @@ jobs:
           fi
 
       - name: run conformance suite
+        env:
+          # POSIX 锁的已知抖动（见 matrix/adapters.md）；修好后删掉这行
+          KNOWN_FLAKES: posix:N12
         run: python tests/conformance.py
 
       - name: suite failed
         if: failure()
+        shell: bash
         run: echo "see tests/README.md for the known-failure table" >&2

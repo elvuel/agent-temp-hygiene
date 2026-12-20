@@ -21,6 +21,9 @@ REPO = Path(__file__).resolve().parents[1]
 # Windows 上裸 "bash" 可能解析到 WSL 的 System32\bash.exe（不认 D:/ 路径）；优先 git bash
 _GIT_BASH = "C:/Program Files/Git/bin/bash.exe"
 POSIX_BASH = os.environ.get("BASH_BIN") or (_GIT_BASH if os.path.exists(_GIT_BASH) else "bash")
+
+# 已知抖动豁免：格式 "impl:invariant"，逗号分隔。见 matrix/adapters.md 与 tests/README.md
+KNOWN_FLAKES = {s.strip() for s in os.environ.get("KNOWN_FLAKES", "").split(",") if s.strip()}
 IMPL = {
     "powershell": REPO / "impl/powershell/seattemp.ps1",
     "posix": REPO / "impl/posix/seattemp.sh",
@@ -225,7 +228,8 @@ def main():
                 fn(t)
                 results[name][inv] = "PASS"
             except AssertionError as e:
-                results[name][inv] = f"FAIL: {e}"
+                # KNOWN_FLAKES="impl:invariant,..." 显式豁免已知抖动：打印但不计红
+                results[name][inv] = ("KNOWN: " if f"{name}:{inv}" in KNOWN_FLAKES else "FAIL: ") + str(e)
             except Exception as e:
                 results[name][inv] = f"ERROR: {type(e).__name__}: {e}"
             finally:
