@@ -25,7 +25,7 @@
 ## 依赖说明
 
 - **PowerShell 实现**：5.1 兼容，不用 `ConvertFrom-Json -AsHashtable`、不用三元、不用 `??`。无外部依赖。
-- **POSIX 实现**：需要 `jq` 读写账本。这是显式能力缺口，不是遗漏——无 jq 的宿主走 Python 实现。本机已装 jq 1.7.1（`C:\Users\elvuel\bin\jq.exe`）。
+- **POSIX 实现**：需要 `jq` 读写账本。这是显式能力缺口，不是遗漏——无 jq 的宿主走 Python 实现。本机已装 jq 1.7.1（用户 bin 目录）。
 - **Python 实现**：仅标准库。
 
 ## 验证来源

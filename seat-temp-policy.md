@@ -8,9 +8,9 @@
 > 与落盘位置无关：清理由“席位完成 + 无在场引用”触发，而非按天、按盘。
 
 ## 背景与动机
-本规则源自 agent-registry 项目（d:\projects\agent-registry）多席位自主迭代期间的真实事故与复盘。
+本规则源自 agent-registry 项目多席位自主迭代期间的真实事故与复盘。
 
-- **事故现象**：调度方并发开启多个专家席位（sub-agent）做代码、测试、文档工作。席位会产生大量临时产物——pytest 的 --basetemp 目录、scratch 脚本、下载缓存、中间报告——主要堆积在 %APPDATA%\Local\Temp，也有散落在 D: 等盘的工作目录。席位完成、被 close 之后，这些文件没有任何机制回收，日积月累把 C: 盘吃满，直接中断了主线程的迭代工作。
+- **事故现象**：调度方并发开启多个专家席位（sub-agent）做代码、测试、文档工作。席位会产生大量临时产物——pytest 的 --basetemp 目录、scratch 脚本、下载缓存、中间报告——主要堆积在系统临时目录，也有散落在其它盘的工作目录。席位完成、被 close 之后，这些文件没有任何机制回收，日积月累把系统盘吃满，直接中断了主线程的迭代工作。
 - **根因**：临时文件的生命周期无人管理。harness 只负责 spawn/close 席位，不会在 close 时清盘；操作系统也不认为这些文件是"可回收"的；而"完成即删"若单独使用又会误伤——生产席位的产物可能仍被在场消费席位引用，直接删会破坏正在进行的协作。
 - **因此触发条件必须是双重的**：席位完成对应事项 **且** 无其他在场席位引用其产物，才回收；有引用则推迟到最后一个 consumer 完成。这正是 seat_ref（登记产物与依赖）+ seat_gc（完成时按引用判断回收）两条脚本存在的原因。
 - **为什么不做每日清理、不按盘清理**：时间驱动（每日）与位置驱动（某盘）都会漏——事件发生在两次清理之间就会堆积，而非系统盘的目录同样会被填满。规则以"席位完成"这一事件为触发、与落盘位置无关，才能覆盖所有场景。
@@ -20,13 +20,13 @@
 - 任何调度方回收席位、或席位自报完成时。
 
 ## 规则（ imperative ）
-1. **集中落盘**：临时产物写入 `<SEAT-TMP-ROOT>/seat-<seatId>/`（默认 `<workspace>/.seat-tmp`，建议放非系统盘，加入 .gitignore）。禁止把大产物直接丢进系统 `%TEMP%`。
+1. **集中落盘**：临时产物写入 `<SEAT-TMP-ROOT>/seat-<seatId>/`（默认 `<workspace>/.seat-tmp`，建议放非系统盘，加入 .gitignore）。禁止把大产物直接丢进系统临时目录。
 2. **登记产物**：生产席位登记目录 `seat_ref.ps1 -Seat <id> -Dir <path>`。
 3. **登记依赖**：消费席位登记 `seat_ref.ps1 -Seat <producer> -Consumer <self>`。
 4. **完成即清**：席位完成时调度方执行 `seat_gc.ps1 -Seat <finished> -RunningSeats <仍在运行的席位id,...>`。
    - 无在场引用 → 删除该席位目录（无论位置）并清账本。
    - 有在场引用 → 保留，待最后 consumer 完成再清。
-5. **兜底（可选）**：`janitor_temp.ps1 -SweepTemp` 清系统 `%TEMP%` 超龄临时项；非主机制。
+5. **兜底（可选）**：`janitor_temp.ps1 -SweepTemp` 清系统临时目录 超龄临时项；非主机制。
 
 ## 账本
 `<SEAT-TMP-ROOT>/ledger.json`：`<seatId> -> { dir, consumers[] }`。PS5.1 兼容（勿用 `ConvertFrom-Json -AsHashtable`）。
@@ -68,7 +68,7 @@ if(-not $ref){
 ## AGENTS.md 粘贴块
 ```md
 ## Seat Temp Policy
-- 临时产物写 <workspace>/.seat-tmp/seat-<id>/，勿丢系统 %TEMP%。
+- 临时产物写 <workspace>/.seat-tmp/seat-<id>/，勿丢系统临时目录。
 - 生产登记 seattemp ref -Seat <id> -Dir <path>；消费登记 seattemp ref -Seat <producer> -Consumer <self>。
 - 席位完成即 seattemp gc -Seat <finished> -RunningSeats <在场席位>；无引用则删其目录，有引用待最后 consumer。
 - 账本 .seat-tmp/ledger.json；实现见 impl/（PS5.1 / POSIX / Python 3）。

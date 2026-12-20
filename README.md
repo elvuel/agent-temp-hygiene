@@ -4,7 +4,7 @@
 
 触发条件是双重的——**席位完成** 且 **无其他在场席位引用其产物**，才回收；有引用则推迟到最后一个消费者完成。不按天清、不按盘清，因为事件发生在两次清理之间就会堆积，而非系统盘的目录同样会被填满。
 
-规则源自 [agent-registry](https://github.com/elvuel/agent-registry) 多席位迭代期间 C: 盘被临时产物吃满、中断主线程的真实事故；背景与动机见 [seat-temp-policy.md](seat-temp-policy.md)。
+规则源自 [agent-registry](https://github.com/elvuel/agent-registry) 多席位迭代期间系统盘被临时产物吃满、中断主线程的真实事故；背景与动机见 [seat-temp-policy.md](seat-temp-policy.md)。
 
 ## 仓库结构
 

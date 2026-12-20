@@ -26,7 +26,7 @@ seattemp janitor  [-Root <path>] [-OlderThanDays <n>] [-SweepTemp] [-SweepOrphan
 
 每条都必须能被至少一个行为场景证伪；写不出证伪方式的，不是不变量。
 
-**N1 集中落盘** — 席位临时产物写入 `<Root>/seat-<seatId>/`。大产物不得直接落系统 `%TEMP%`。
+**N1 集中落盘** — 席位临时产物写入 `<Root>/seat-<seatId>/`。大产物不得直接落系统临时目录。
 *证伪：产物出现在 Root 之外且未登记。*
 
 **N2 产物登记** — `ref -Seat <id> -Dir <path>` 后，账本中该席位存在且 `dir` 等于该路径。
