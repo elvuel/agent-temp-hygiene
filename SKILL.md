@@ -32,6 +32,16 @@ Look for them in, in order: this session's earlier statements, then the harness'
 
 The gate is a question, not a command: it never deletes, registers, or sweeps before it passes.
 
+## Override levels
+
+Three layers, highest wins:
+
+1. **Per-call**: `-Root <path>` overrides this invocation only.
+2. **Session convention**: root / cleanup mode stated in conversation; holds for this session.
+3. **Standing convention**: AGENTS.md or harness standing rules; holds for all sessions.
+
+Changing a convention does not retroact: already-reclaimed dirs stay reclaimed. Switching cleanup mode adds or removes a mechanism (scheduling on/off); the event trigger is always present.
+
 ## Procedure
 
 1. Land temp artifacts in `<Root>/seat-<seatId>/` (default `<workspace>/.seat-tmp`, non-system drive, gitignored). Never drop large artifacts into the system temp dir.
