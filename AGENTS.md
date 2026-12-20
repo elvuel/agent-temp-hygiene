@@ -37,6 +37,7 @@ Missing dependencies are recorded as SKIP, never as PASS or FAIL. Known flakes a
 
 ## Commits and CI
 
-- **Auto-commits must use English commit messages** (one-line subject, body bullets if needed); human-written commits are unrestricted. End with `Co-Authored-By: Claude Code <noreply@anthropic.com>`.
+- **Auto-commits must use English commit messages** (one-line subject, body bullets if needed); human-written commits are unrestricted.
+- **No harness contributor trailer**: commit messages carry no `Co-Authored-By:` line naming the harness. History was stripped of them on 2026-12-21.
 - `.gitattributes` pins `.sh` to LF; never store shell scripts as CRLF on Windows.
 - CI runs the same suite on ubuntu / macos / windows runners; if any platform is red, the corresponding matrix cell must not be marked `verified`.
