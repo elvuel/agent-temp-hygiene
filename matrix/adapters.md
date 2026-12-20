@@ -19,7 +19,7 @@
 ## 已知失败（suite 实测）
 
 - **PowerShell 实现 N12 失败**：四路并发 `ref` 丢条目（锁竞态）。其余 11 条不变量通过。在修好之前，PowerShell 实现**不是**参考实现；需要并发安全时用 Python 实现。
-- **POSIX 实现 N12 抖动（套件约 1/5）**：四路并发 `ref` 偶发丢条目。已修三个真 bug：锁单位错配（`waited` 毫秒 vs `LOCK_TIMEOUT` 秒）、`set -e` 杀等待者（`&&` 作 if 体末命令）、stat 竞态（`-f` 与 `stat` 之间锁被删，算术展开为空触发 `set -e`）。残余竞态未定位：丢的进程在走到临界区（ACQ）之前就退出。其余 11 条通过。jq 1.7.1 已装（用户 bin）。
+- **POSIX 实现 N12 抖动，仅 git-bash/Windows**：Linux（WSL Ubuntu-22.04，jq 1.7.1 静态二进制）同一脚本同一套件 4/4 全绿，故残余竞态是 Windows bash/文件系统特有，非 POSIX 通用。Windows 上四路并发 `ref` 偶发丢条目。已修三个真 bug：锁单位错配（`waited` 毫秒 vs `LOCK_TIMEOUT` 秒）、`set -e` 杀等待者（`&&` 作 if 体末命令）、stat 竞态（`-f` 与 `stat` 之间锁被删，算术展开为空触发 `set -e`）。残余竞态未定位：丢的进程在走到临界区（ACQ）之前就退出。其余 11 条通过。jq 1.7.1 已装（用户 bin）。
   **绕法**：并发席位时由调度方串行化 ref/gc，或并发场景改用 Python 实现。
 
 ## 依赖说明

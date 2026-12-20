@@ -10,8 +10,9 @@
 |---|---|
 | Python | 12/12 PASS |
 | PowerShell | 12/12 PASS（锁换独占文件创建后） |
-| POSIX | 11/12，N12 抖动（偶发丢条目/锁超时） |
+| POSIX（git-bash/Windows） | 11/12，N12 抖动（偶发丢条目/锁超时） |
+| POSIX（Linux/WSL Ubuntu-22.04） | 12/12，4/4 全绿 |
 
-锁已从 mkdir 目录换成独占文件创建。PowerShell 随之转绿；POSIX 仍抖动（约 2/3），记为已知问题；已修单位错配与 set -e 两个 bug，残余竞态未定位。并发安全场景以 Python 为准；绕法是调度方串行化 ref/gc。
+锁已从 mkdir 目录换成独占文件创建。PowerShell 随之转绿。POSIX 在 Windows 上仍抖动，但 Linux 同一脚本全绿——残余竞态是 git-bash/Windows 特有，非 POSIX 通用。已修单位错配、set -e 末命令、stat 竞态三个 bug。并发安全场景以 Python 为准；绕法是调度方串行化 ref/gc。
 
 规则：任何一格从 FAIL/SKIP 变 PASS 才能升 `已验证`；内核改动后所有 `已验证` 降回 `未验证`。
