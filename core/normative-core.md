@@ -1,20 +1,21 @@
-# Seat Temp — 规范内核（Normative Core）
+# Seat Temp — Normative Core
 
-> 本文件是 seat-temp 规则的**唯一规范来源**：harness 无关、无代码、只描述行为。
-> 参考实现在 [../impl/](../impl/)，各 harness 的落点在 [../matrix/adapters.md](../matrix/adapters.md)。
-> 背景与事故来源见仓库根的 `seat-temp-policy.md`（历史记录，不是规范）。
+> This file is the **single source of truth** for the seat-temp rule: harness-agnostic, code-free, behavior-only.
+> Reference implementations in [../impl/](../impl/); per-harness landing points in [../matrix/adapters.md](../matrix/adapters.md).
+> Background and incident origin in the repo root's `seat-temp-policy.md` (historical record, not spec).
+> Language: English only. This file is harness-facing (see AGENTS.md).
 
-## 0. 术语
+## 0. Terms
 
-- **席位（seat）**：一个会产生临时产物的代理/子代理，有唯一标识 `seatId`。
-- **生产席位**：产生产物的席位。**消费席位**：引用他席产物的席位。
-- **在场（live）**：仍被调度方认为在运行的席位。
-- **账本（ledger）**：`<Root>/ledger.json`，记录每个席位的产物目录与消费者。
-- **Root**：临时根目录。解析顺序：显式 `-Root` → 环境变量 `SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`。
+- **seat**: an agent/sub-agent that produces temp artifacts, identified by a unique `seatId`.
+- **producer seat**: produces artifacts. **consumer seat**: references another seat's artifacts.
+- **live**: still considered running by the scheduler.
+- **ledger**: `<Root>/ledger.json`, recording each seat's artifact directory and consumers.
+- **Root**: temp root directory. Resolution order: explicit `-Root` → env `SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`.
 
-## 1. CLI 契约
+## 1. CLI contract
 
-三份实现必须暴露同一动词与同一组标志：
+All three implementations must expose the same verbs and flags:
 
 ```
 seattemp ref      -Seat <id> [-Dir <path>] [-Consumer <id>]... [-Root <path>]
@@ -22,61 +23,61 @@ seattemp gc       -Seat <id> [-RunningSeats <id>]... [-Root <path>]
 seattemp janitor  [-Root <path>] [-OlderThanDays <n>] [-SweepTemp] [-SweepOrphans] [-DryRun]
 ```
 
-## 2. 不变量
+## 2. Invariants
 
-每条都必须能被至少一个行为场景证伪；写不出证伪方式的，不是不变量。
+Each must be falsifiable by at least one behavioral scenario; an invariant with no falsification is an opinion, not a rule.
 
-**N1 集中落盘** — 席位临时产物写入 `<Root>/seat-<seatId>/`。大产物不得直接落系统临时目录。
-*证伪：产物出现在 Root 之外且未登记。*
+**N1 Centralized landing** — seat temp artifacts go to `<Root>/seat-<seatId>/`. Large artifacts must not land directly in the system temp dir.
+*Falsified by: an artifact outside Root that was never registered.*
 
-**N2 产物登记** — `ref -Seat <id> -Dir <path>` 后，账本中该席位存在且 `dir` 等于该路径。
-*证伪：登记后再读账本，`dir` 不符或键缺失。*
+**N2 Artifact registration** — after `ref -Seat <id> -Dir <path>`, the ledger contains that seat with `dir` equal to the path.
+*Falsified by: re-reading the ledger after registration and finding `dir` mismatched or the key missing.*
 
-**N3 依赖登记** — `ref -Seat <producer> -Consumer <self>` 后，账本中生产席位的 `consumers` 含 `self`，且重复登记不产生重复项。
-*证伪：连续登记两次，`consumers` 出现重复。*
+**N3 Dependency registration** — after `ref -Seat <producer> -Consumer <self>`, the producer's ledger `consumers` contains `self`, and repeating the registration produces no duplicate.
+*Falsified by: registering twice and seeing a duplicate in `consumers`.*
 
-**N4 双重回收** — 仅当「席位完成」**且**「无在场消费席位」时回收。两个条件缺一不可。
-*证伪：有在场消费者时目录被删（过度回收），或无消费者时目录留存（回收不足）。*
+**N4 Dual reclaim** — reclaim only when the seat has finished **and** no live consumer seat references it. Both conditions required.
+*Falsified by: a dir deleted while a consumer is still live (over-reclaim), or retained with no consumers (under-reclaim).*
 
-**N5 推迟至最后消费者** — 有在场引用时保留；最后一个消费者完成后才回收。
-*证伪：三个消费者中第一个完成即删目录。*
+**N5 Defer to last consumer** — with live references, keep; reclaim only after the last consumer completes.
+*Falsified by: three consumers, dir deleted when the first completes.*
 
-**N6 位置无关** — 回收与否只取决于引用状态，不取决于目录在哪个盘、哪条路径。
-*证伪：把 `dir` 指到非系统盘后，同样状态下行为不同。*
+**N6 Location independence** — reclaim depends only on reference state, not on which drive or path the directory lives on.
+*Falsified by: pointing `dir` at a non-system drive and observing different behavior under the same state.*
 
-**N7 账本自清洁** — 回收席位 S 后：S 的账本条目被删除，且 S 从**所有其它席位**的 `consumers` 中被摘除。
-*证伪：回收后账本残留 S，或他人 `consumers` 仍含 S。*
+**N7 Ledger self-clean** — after reclaiming seat S: S's ledger entry is removed, and S is stripped from **every other seat's** `consumers`.
+*Falsified by: S remaining in the ledger after reclaim, or still present in another seat's `consumers`.*
 
-**N8 幂等** — 对未知席位或已回收席位执行 `gc`，是无操作，退出码 0，不报错。
-*证伪：第二次 `gc` 同一席位抛错或非零退出。*
+**N8 Idempotence** — `gc` on an unknown or already-reclaimed seat is a no-op with exit code 0, no error.
+*Falsified by: a second `gc` on the same seat throwing or exiting non-zero.*
 
-**N9 损坏容错** — 账本不可解析（非法 JSON、类型错位）时视为空账本继续，不崩溃。
-*证伪：写入垃圾字节后 `ref`/`gc` 抛异常。*
+**N9 Corrupt-ledger tolerance** — an unparseable ledger (invalid JSON, misplaced types) is treated as empty and processing continues, no crash.
+*Falsified by: writing garbage bytes and having `ref`/`gc` throw.*
 
-**N10 默认目录兜底** — 即使账本无 `dir`（或账本丢失），`gc` 仍删除 `<Root>/seat-<seatId>`。
-*证伪：删掉账本后 `gc`，默认目录残留。*
+**N10 Default-dir fallback** — even with no `dir` in the ledger (or a lost ledger), `gc` still removes `<Root>/seat-<seatId>`.
+*Falsified by: deleting the ledger, running `gc`, and finding the default dir still present.*
 
-**N11 事件驱动** — 内核不含任何时间触发或位置触发。`janitor` 是兜底，不是主机制。
-*证伪：内核或适配器出现"每日/每盘"触发语义。*
+**N11 Event-driven** — the core contains no time-based or location-based trigger. `janitor` is a fallback, not the primary mechanism.
+*Falsified by: a "daily" or "per-drive" trigger appearing in core or adapters.*
 
-**N12 串行化** — `ref` 与 `gc` 的读-改-写在 `<Root>/.lock` 排他锁内完成；锁为独占创建的文件，持有超过 30 秒视为陈旧并可被破。
-*证伪：两席位并发 `gc` 后账本丢条目；或锁目录残留导致后续调用永久挂起。*
+**N12 Serialization** — `ref` and `gc` read-modify-write inside an exclusive lock at `<Root>/.lock`; a lock held over 30 seconds is stale and breakable. The lock is an exclusively-created file.
+*Falsified by: two concurrent `gc`s losing a ledger entry; or a leftover lock hanging later calls forever.*
 
-**N13 可观测性** — 成功退出码 0；锁超时、Root 不可写为非零退出并给出可读错误。
-*证伪：失败路径仍返回 0。*
+**N13 Observability** — success exits 0; lock timeout and unwritable Root exit non-zero with a readable error.
+*Falsified by: a failure path still returning 0.*
 
-## 3. 账本 schema
+## 3. Ledger schema
 
 ```json
 { "<seatId>": { "dir": "<path|null>", "consumers": ["<seatId>", ...] } }
 ```
 
-JSON 对象，键为席位标识。实现须能读写此 schema；`dir` 允许为 null。
+JSON object keyed by seat identifier. Implementations must read and write this schema; `dir` may be null.
 
-## 4. 明确不在内核内
+## 4. Explicitly out of core
 
-并发上限、心跳、完成即 close 的调度约定、产物内容语义、跨机器同步。这些由调度方或适配器维护。
+Concurrency caps, heartbeats, close-on-completion scheduling, artifact content semantics, cross-machine sync. Owned by the scheduler or adapters.
 
-## 5. 修订规则
+## 5. Revision rule
 
-改动本文件任一条不变量，必须同时：给出证伪场景、 bumps 次版本号、在 matrix 中标注受影响的适配器需重验。只改实现不改内核是允许的；只改内核不改实现不允许超过一个发布周期。
+Changing any invariant here must: supply a falsification scenario, bump the minor version, and mark affected adapters for re-verification in the matrix. Impl-only changes are fine; core-only changes without impl must not exceed one release cycle.

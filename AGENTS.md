@@ -10,6 +10,11 @@ This repo is a **rule** plus its verifiable form: a normative core (prose), thre
 - [tests/conformance.py](tests/conformance.py) — the conformance suite. It is the semantic arbiter: when impl and adapter disagree about what counts as passing, look here.
 - [seat-temp-policy.md](seat-temp-policy.md) — historical record and war story, not the spec.
 
+## Language
+
+- **Harness-facing files are English-only**: [SKILL.md](SKILL.md), [AGENTS.md](AGENTS.md), [core/normative-core.md](core/normative-core.md), and the AGENTS.md paste blocks. New files of this kind default to English.
+- Human-facing files (README, tests/README, matrix, seat-temp-policy history) may stay Chinese or be bilingual.
+
 ## Change discipline
 
 1. Changing any core invariant: supply a falsification scenario, bump the minor version, and drop every `verified` cell in the matrix back to `unverified`.
