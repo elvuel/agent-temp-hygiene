@@ -1,42 +1,42 @@
 # AGENTS.md — agent-temp-hygiene
 
-这个仓库是一条**规则**加它的可验证形态：规范内核（散文）、三份参考实现、适配矩阵、行为验收套件、三平台 CI。改任何一层都要知道另外三层的约束。
+This repo is a **rule** plus its verifiable form: a normative core (prose), three reference implementations, an adapter matrix, a behavioral conformance suite, and three-platform CI. Changing any layer means knowing the constraints of the other three.
 
-## 层级与所有权
+## Layers and ownership
 
-- [core/normative-core.md](core/normative-core.md) — 规范内核。N1–N13 不变量，每条带证伪方式。**只有这里能改语义。**
-- [impl/](impl/) — 三份实现（PowerShell 5.1 / POSIX sh / Python 3），同一 CLI 契约。**无权改语义**；发现内核欠定义就回抛工单，不就地弱化。
-- [matrix/adapters.md](matrix/adapters.md) — 适配矩阵与已知失败。空格与"未验证"不算支持。
-- [tests/conformance.py](tests/conformance.py) — 验收套件。语义仲裁者：实现与适配争"算不算通过"时看它。
-- [seat-temp-policy.md](seat-temp-policy.md) — 历史记录与事故来源，不是规范。
+- [core/normative-core.md](core/normative-core.md) — the normative core. Invariants N1–N13, each with a falsification test. **Only this file may change semantics.**
+- [impl/](impl/) — three implementations (PowerShell 5.1 / POSIX sh / Python 3), one CLI contract. **No right to change semantics**; if the core is under-specified, file a ticket back, do not weaken it in place.
+- [matrix/adapters.md](matrix/adapters.md) — adapter matrix and known failures. Blank cells and "unverified" do not count as support.
+- [tests/conformance.py](tests/conformance.py) — the conformance suite. It is the semantic arbiter: when impl and adapter disagree about what counts as passing, look here.
+- [seat-temp-policy.md](seat-temp-policy.md) — historical record and war story, not the spec.
 
-## 改动纪律
+## Change discipline
 
-1. 改内核任一条不变量：给证伪场景、bump 次版本、矩阵中所有 `已验证` 降回 `未验证`。
-2. 只改实现不改内核：允许。只改内核不改实现：不超过一个发布周期。
-3. 散文改动若没动 eval，不发版。
-4. 新实现必须过同一套 suite；写什么编码都可以，**读别人写的账本必须容忍 BOM**（见 [impl/README.md](impl/README.md)）。
-5. 回归即规范 bug，除非能指出 suite 错在哪。
+1. Changing any core invariant: supply a falsification scenario, bump the minor version, and drop every `verified` cell in the matrix back to `unverified`.
+2. Changing impl without changing core: allowed. Changing core without changing impl: no longer than one release cycle.
+3. A prose change that does not touch an eval does not ship.
+4. A new implementation must pass the same suite; whatever encoding it writes, **reading someone else's ledger must tolerate a BOM** (see [impl/README.md](impl/README.md)).
+5. A regression is a spec bug, unless you can point at where the suite is wrong.
 
-## 跑验收
+## Running the suite
 
 ```
 python tests/conformance.py
 ```
 
-缺依赖记 SKIP。已知抖动经 `KNOWN_FLAKES="impl:invariant"` 豁免（打印不计红）。当前豁免：`posix:N12`（git-bash/Windows 特有；Linux 全绿）。
+Missing dependencies are recorded as SKIP, never as PASS or FAIL. Known flakes are exempted explicitly via `KNOWN_FLAKES="impl:invariant"` (printed, not counted as red). Current exemption: `posix:N12` (git-bash/Windows only; Linux is fully green).
 
-## 已踩过的坑（改 bash / PS 实现前必读）
+## Traps already hit (read before touching the bash / PS impls)
 
-- **`set -e` 杀等待者**：`[ cond ] && cmd` 作 if 体或函数末命令时，条件为假返回 1 会直接杀进程。补 `|| true`。
-- **单位错配**：锁等待用毫秒计数就不要和秒阈值比。
-- **stat 竞态**：`-f` 测试与 `stat` 之间锁可能已被删；算术展开为空会触发 `set -e`。给 stat 补 `|| echo 0`。
-- **PS 5.1 账本带 BOM**：`Set-Content -Encoding utf8` 写 BOM；读取侧用 `utf-8-sig` / 剥 BOM。
-- **git-bash ≠ Linux bash**：N12 抖动只在 git-bash 出现；本地验 Linux 用 `wsl -e bash -c ...`（WSL 里 jq 装 `~/bin`，sudo 要密码）。
-- **subprocess 的 `bash` 可能解析到 WSL**：套件里 POSIX_BASH 优先 git bash，可用 `BASH_BIN` 覆盖。
+- **`set -e` kills the waiter**: `[ cond ] && cmd` as the last command of an if-body or function returns 1 when the condition is false, which kills the process. Append `|| true`.
+- **Unit mismatch**: if the lock wait counts milliseconds, do not compare it against a seconds threshold.
+- **stat race**: between the `-f` test and `stat` the lock may already be gone; an empty arithmetic expansion triggers `set -e`. Give stat a `|| echo 0` fallback.
+- **PS 5.1 ledger carries a BOM**: `Set-Content -Encoding utf8` writes one; readers must use `utf-8-sig` / strip it.
+- **git-bash ≠ Linux bash**: the N12 flake appears only under git-bash; verify Linux locally with `wsl -e bash -c ...` (in WSL, put jq in `~/bin`; sudo wants a password).
+- **subprocess `bash` may resolve to WSL**: the suite prefers git bash via POSIX_BASH, overridable with `BASH_BIN`.
 
-## 提交与 CI
+## Commits and CI
 
-- **自动提交时 commit message 必须用英文**（一行主题，必要时正文列要点）；人写的提交不限语言。结尾加 `Co-Authored-By: Claude Code <noreply@anthropic.com>`。
-- `.gitattributes` 固定 `.sh` 为 LF；别在 Windows 上把 shell 脚本存成 CRLF。
-- CI 在 ubuntu / macos / windows 三 runner 跑同一套 suite；任一平台红，对应矩阵格子不得标 `已验证`。
+- **Auto-commits must use English commit messages** (one-line subject, body bullets if needed); human-written commits are unrestricted. End with `Co-Authored-By: Claude Code <noreply@anthropic.com>`.
+- `.gitattributes` pins `.sh` to LF; never store shell scripts as CRLF on Windows.
+- CI runs the same suite on ubuntu / macos / windows runners; if any platform is red, the corresponding matrix cell must not be marked `verified`.
