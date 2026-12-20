@@ -2,6 +2,7 @@
 
 > **历史记录，不是规范。** 规范内核已移至 [core/normative-core.md](core/normative-core.md)，实现见 [impl/](impl/)，验收见 [tests/](tests/)。
 > 本文件保留为规则的起源与事故记录（背景与动机、旧版内嵌脚本）。粘贴块已对齐新 CLI（`seattemp ref/gc/janitor`）。
+> 英文版：[seat-temp-policy.en.md](seat-temp-policy.en.md)。
 
 > 用途：作为 **skill** 或写入其它 harness 的 **AGENTS.md** 的规则块。
 > 目标：多代理/多席位协作时，临时文件不堆积、吃满系统盘。
