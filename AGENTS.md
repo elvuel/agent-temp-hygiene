@@ -9,6 +9,7 @@ This repo is a **rule** plus its verifiable form: a normative core (prose), thre
 - [matrix/adapters.md](matrix/adapters.md) — adapter matrix and known failures. Blank cells and "unverified" do not count as support.
 - [tests/conformance.py](tests/conformance.py) — the conformance suite. It is the semantic arbiter: when impl and adapter disagree about what counts as passing, look here.
 - [seat-temp-policy.md](seat-temp-policy.md) — historical record and war story, not the spec.
+- [SKILL.md](SKILL.md) is a **general** skill: harness-agnostic by design; per-harness injection points live in the matrix, not in the skill.
 
 ## Language
 

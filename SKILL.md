@@ -1,9 +1,11 @@
 ---
 name: seat-temp-gc
-description: Reclaim seat temp artifacts only when a seat has finished AND no live seat references its artifacts. Use when spawning/closing sub-agent seats that produce temp files, or when temp dirs are filling the system drive.
+description: Harness-agnostic seat temp hygiene. Reclaim seat temp artifacts only when a seat has finished AND no live seat references its artifacts. Use when spawning/closing sub-agent seats that produce temp files, or when temp dirs are filling the system drive. Works in any harness that can run a shell command.
 ---
 
 # Seat Temp GC
+
+**This is a general skill, not tied to any harness.** It assumes nothing about the runtime beyond "a shell command can be run and a filesystem exists". Per-harness landing points (where the rule text gets injected) live in [matrix/adapters.md](matrix/adapters.md); the skill body itself is harness-agnostic.
 
 Multi-seat agents produce temp artifacts (scratch scripts, test basetemp dirs, download caches, intermediate reports). Nothing reclaims them on seat close, so they fill the system drive and interrupt work. This skill reclaims them on the right trigger.
 
