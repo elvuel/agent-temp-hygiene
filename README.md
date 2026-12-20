@@ -35,6 +35,26 @@ Root 解析顺序：`-Root` → `$SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`。临时�
 
 **作为常驻规则（任意 harness）**：把 [seat-temp-policy.en.md](seat-temp-policy.en.md) 里的 paste block 整块粘进该 harness 的 `AGENTS.md`。
 
+**对话式使用**：首选提法是点名技能——「使用 agent-temp-hygiene skill」或「启用 agent-temp-hygiene skill」；之后用自然语言说要求，它按本技能执行。
+
+> 你：「使用 agent-temp-hygiene skill，刚才那几个跑测试的子席位已经关了，临时目录清一下，别动还在跑的。」
+> agent：按技能执行——登记在案、无在场引用的席位目录删除；仍在场的保留。执行 `seattemp gc -Seat pytest-run -RunningSeats lint` 等。
+
+> 你：「C 盘又满了，看看是不是席位临时目录堆的。」
+> agent：列 `<Root>` 下各席位目录与账本对照，报出无主目录，必要时 `seattemp janitor -SweepOrphans`。
+
+触发词不限；技能靠 description 检索，对话里提到"席位/临时目录/清理"即命中。
+
+**约定清理方式**：对话开始或中途都可以把约定说死，agent 照办并写进当次会话的约定。
+
+> 你：「这次会话临时目录统一用 <非系统盘>/.seat-tmp，别用系统盘；清理方式不用定时，席位关闭即清；有在场引用的推迟。」
+> agent：记为本次约定：Root=<非系统盘>/.seat-tmp；触发=席位完成+无在场引用；不启用 janitor 定时。
+
+> 你：「中途改一下：这轮产物大，改定时兜底，每 30 分钟扫一次超龄项。」
+> agent：追加约定：janitor -SweepTemp -OlderThanDays 0 每 30 分钟；主触发不变。
+
+约定优先级：会话内明确约定 > 技能默认（事件触发、无定时）。没约定时按技能默认走。
+
 **作为 CLI 直接使用**：选一份实现执行，无需安装。
 
 ```
@@ -66,25 +86,6 @@ python impl/python/seattemp.py gc -Seat build -History <skill目录>/history.log
 python impl/python/seattemp.py history -Clear
 ```
 
-**对话式使用**：首选提法是点名技能——「使用 agent-temp-hygiene skill」或「启用 agent-temp-hygiene skill」；之后用自然语言说要求，它按本技能执行。
-
-> 你：「使用 agent-temp-hygiene skill，刚才那几个跑测试的子席位已经关了，临时目录清一下，别动还在跑的。」
-> agent：按技能执行——登记在案、无在场引用的席位目录删除；仍在场的保留。执行 `seattemp gc -Seat pytest-run -RunningSeats lint` 等。
-
-> 你：「C 盘又满了，看看是不是席位临时目录堆的。」
-> agent：列 `<Root>` 下各席位目录与账本对照，报出无主目录，必要时 `seattemp janitor -SweepOrphans`。
-
-触发词不限；技能靠 description 检索，对话里提到"席位/临时目录/清理"即命中。
-
-**约定清理方式**：对话开始或中途都可以把约定说死，agent 照办并写进当次会话的约定。
-
-> 你：「这次会话临时目录统一用 <非系统盘>/.seat-tmp，别用系统盘；清理方式不用定时，席位关闭即清；有在场引用的推迟。」
-> agent：记为本次约定：Root=<非系统盘>/.seat-tmp；触发=席位完成+无在场引用；不启用 janitor 定时。
-
-> 你：「中途改一下：这轮产物大，改定时兜底，每 30 分钟扫一次超龄项。」
-> agent：追加约定：janitor -SweepTemp -OlderThanDays 0 每 30 分钟；主触发不变。
-
-约定优先级：会话内明确约定 > 技能默认（事件触发、无定时）。没约定时按技能默认走。
 
 ## 跑验收
 

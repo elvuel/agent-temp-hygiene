@@ -33,6 +33,26 @@ Root resolution order: `-Root` → `$SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`. Temp 
 
 **As a standing rule (any harness)**: paste the block from [seat-temp-policy.en.md](seat-temp-policy.en.md) into that harness's `AGENTS.md`.
 
+**Conversational use**: the preferred phrasing names the skill — "use the agent-temp-hygiene skill" or "enable the agent-temp-hygiene skill" — then state the request in plain language; it executes per this skill.
+
+> You: "use the agent-temp-hygiene skill — the test sub-seats are closed now; clean their temp dirs but leave the ones still running."
+> Agent: reclaims seats with no live consumer, keeps live ones. Runs e.g. `seattemp gc -Seat pytest-run -RunningSeats lint`.
+
+> You: "C: is full again — is it seat temp dirs piling up?"
+> Agent: lists seat dirs under `<Root>` against the ledger, reports orphans, runs `seattemp janitor -SweepOrphans` if needed.
+
+Trigger wording is free; the skill is retrieved by its description, so mentioning seats / temp dirs / cleanup in conversation hits it.
+
+**Agreeing on cleanup mode**: state the convention at the start of a conversation or mid-way; the agent honors it for that session.
+
+> You: "for this session use <non-system-drive>/.seat-tmp as the temp root, not the system drive; no scheduled cleanup — reclaim on seat close; defer when referenced."
+> Agent: records session convention: Root=<non-system-drive>/.seat-tmp; trigger=seat finished + no live consumer; janitor scheduling off.
+
+> You: "change mid-way: this round's artifacts are big, add a scheduled fallback, sweep over-age items every 30 min."
+> Agent: appends convention: janitor -SweepTemp every 30 min; primary trigger unchanged.
+
+Precedence: explicit in-session convention > skill default (event-driven, no scheduling). With no convention, the skill default applies.
+
 **As a CLI directly**: run any implementation; nothing to install.
 
 ```
@@ -64,25 +84,6 @@ python impl/python/seattemp.py gc -Seat build -History <skill-dir>/history.log
 python impl/python/seattemp.py history -Clear
 ```
 
-**Conversational use**: the preferred phrasing names the skill — "use the agent-temp-hygiene skill" or "enable the agent-temp-hygiene skill" — then state the request in plain language; it executes per this skill.
-
-> You: "use the agent-temp-hygiene skill — the test sub-seats are closed now; clean their temp dirs but leave the ones still running."
-> Agent: reclaims seats with no live consumer, keeps live ones. Runs e.g. `seattemp gc -Seat pytest-run -RunningSeats lint`.
-
-> You: "C: is full again — is it seat temp dirs piling up?"
-> Agent: lists seat dirs under `<Root>` against the ledger, reports orphans, runs `seattemp janitor -SweepOrphans` if needed.
-
-Trigger wording is free; the skill is retrieved by its description, so mentioning seats / temp dirs / cleanup in conversation hits it.
-
-**Agreeing on cleanup mode**: state the convention at the start of a conversation or mid-way; the agent honors it for that session.
-
-> You: "for this session use <non-system-drive>/.seat-tmp as the temp root, not the system drive; no scheduled cleanup — reclaim on seat close; defer when referenced."
-> Agent: records session convention: Root=<non-system-drive>/.seat-tmp; trigger=seat finished + no live consumer; janitor scheduling off.
-
-> You: "change mid-way: this round's artifacts are big, add a scheduled fallback, sweep over-age items every 30 min."
-> Agent: appends convention: janitor -SweepTemp every 30 min; primary trigger unchanged.
-
-Precedence: explicit in-session convention > skill default (event-driven, no scheduling). With no convention, the skill default applies.
 
 ## Running conformance
 
