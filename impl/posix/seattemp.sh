@@ -121,6 +121,8 @@ gc)
 
   jq --arg s "$SEAT" 'del(.[$s]) | with_entries(.value.consumers |= map(select(. != $s)))' \
     <<<"$CUR" > "$LP.tmp" && mv "$LP.tmp" "$LP"
+  # N14：追加历史行（只追加）
+  echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) seat=$SEAT dir=$DIRV consumers=$(echo $CONS | tr ' ' ',')" >> "$ROOT/history.log"
   ;;
 
 janitor)

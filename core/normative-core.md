@@ -66,6 +66,9 @@ Each must be falsifiable by at least one behavioral scenario; an invariant with 
 **N13 Observability** — success exits 0; lock timeout and unwritable Root exit non-zero with a readable error.
 *Falsified by: a failure path still returning 0.*
 
+**N14 History log** — on successful reclaim, append one line to `<Root>/history.log`: ISO timestamp, seatId, removed dir, consumers at reclaim time. Append-only; the ledger remains the sole source of truth for current state.
+*Falsified by: a reclaim that leaves no line in history.log, or a line for a non-reclaim (dry-run, deferred, unknown seat).*
+
 ## 3. Ledger schema
 
 ```json

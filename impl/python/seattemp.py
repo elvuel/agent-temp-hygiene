@@ -136,6 +136,10 @@ def cmd_gc(a):
         for other in ledger.values():
             other["consumers"] = [c for c in other["consumers"] if c != a.Seat]
         write_ledger(root / "ledger.json", ledger)
+        # N14：追加历史行（只追加）
+        with open(root / "history.log", "a", encoding="utf-8") as fh:
+            fh.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} "
+                     f"seat={a.Seat} dir={directory} consumers={','.join(consumers)}\n")
 
 
 def cmd_janitor(a):

@@ -47,7 +47,7 @@ Changing a convention does not retroact: already-reclaimed dirs stay reclaimed. 
 1. Land temp artifacts in `<Root>/seat-<seatId>/` (default `<workspace>/.seat-tmp`, non-system drive, gitignored). Never drop large artifacts into the system temp dir.
 2. Producer registers: `seattemp ref -Seat <id> -Dir <path>`.
 3. Consumer registers: `seattemp ref -Seat <producer> -Consumer <self>`.
-4. On seat completion: `seattemp gc -Seat <finished> -RunningSeats <live seat ids>`. No live reference deletes the seat dir and clears its ledger entry; with reference, keep.
+4. On seat completion: `seattemp gc -Seat <finished> -RunningSeats <live seat ids>`. No live reference deletes the seat dir and clears its ledger entry; with reference, keep. Each successful reclaim appends one line to `<Root>/history.log` (timestamp, seat, dir, consumers) — append-only; the ledger stays the source of truth for current state.
 5. Optional fallback: `seattemp janitor -SweepTemp` sweeps over-age system-temp items. Not the primary mechanism.
 
 Root resolution: `-Root` → `$SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`. Ledger: `<Root>/ledger.json`, schema `<seatId> -> {dir, consumers[]}`.

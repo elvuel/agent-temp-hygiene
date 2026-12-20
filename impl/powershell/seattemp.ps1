@@ -134,6 +134,7 @@ switch ($Verb) {
         $h[$k].consumers = @($h[$k].consumers | Where-Object { $_ -ne $Seat })   # N7
       }
       Write-Ledger -Path $LedgerPath -Ledger $h
+      Add-Content -LiteralPath (Join-Path $Root 'history.log') -Value ("$(Get-Date -Format o) seat=$Seat dir=$dir consumers=$($consumers -join ',')")  # N14 append-only
     } finally { Release-SeatLock -Path $LockPath }
   }
 

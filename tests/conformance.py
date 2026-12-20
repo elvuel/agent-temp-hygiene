@@ -199,6 +199,17 @@ def n13_exit_codes(t):
     assert bad.returncode != 0, "missing required arg should fail"
 
 
+def n14_history_log(t):
+    d = t.root / "out"
+    d.mkdir()
+    t.impl.run("ref", t.root, seat="h1", directory=str(d), consumers=["c"])
+    t.impl.run("gc", t.root, seat="h1", running=["c"])   # 推迟：不应写历史
+    assert not (t.root / "history.log").exists(), "deferred reclaim wrote history"
+    t.impl.run("gc", t.root, seat="h1")                  # 真回收
+    log = (t.root / "history.log").read_text(encoding="utf-8-sig")
+    assert "seat=h1" in log, log
+
+
 SCENARIOS = [
     ("N1/N2", "产物登记", n1_n2_dir_recorded),
     ("N3", "依赖去重", n3_consumer_dedupe),
@@ -212,6 +223,7 @@ SCENARIOS = [
     ("N11", "无时间触发", n11_no_time_trigger),
     ("N12", "并发不丢更新", n12_concurrent_refs),
     ("N13", "退出码", n13_exit_codes),
+    ("N14", "历史日志", n14_history_log),
 ]
 
 
