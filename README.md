@@ -1,25 +1,27 @@
 # agent-temp-hygiene
 
-English: [README.en.md](README.en.md)
+[![Conformance](https://github.com/elvuel/agent-temp-hygiene/actions/workflows/conformance.yml/badge.svg)](https://github.com/elvuel/agent-temp-hygiene/actions/workflows/conformance.yml)
+![Platforms](https://img.shields.io/badge/platforms-windows%20%7C%20macOS%20%7C%20linux-blue)
+![Impls](https://img.shields.io/badge/impls-PowerShell%205.1%20%7C%20POSIX%20sh%20%7C%20Python3-informational)
 
-席位临时文件卫生规则（Seat Temp Policy）：多代理/多席位协作时，临时产物不堆积、不吃满系统盘。
+Seat temp-file hygiene rule: with multi-agent / multi-seat collaboration, temp artifacts do not pile up and fill the system drive.
 
-触发条件是双重的——**席位完成** 且 **无其他在场席位引用其产物**，才回收；有引用则推迟到最后一个消费者完成。不按天清、不按盘清，因为事件发生在两次清理之间就会堆积，而非系统盘的目录同样会被填满。
+The trigger is dual — **seat finished** AND **no other live seat references its artifacts** — only then reclaim; with references, defer until the last consumer finishes. Not daily, not per-drive: an event between two cleanups piles up, and non-system-drive directories fill just the same.
 
-规则源自 [agent-registry](https://github.com/elvuel/agent-registry) 多席位迭代期间系统盘被临时产物吃满、中断主线程的真实事故；背景与动机见 [seat-temp-policy.md](seat-temp-policy.md)（英文版 [seat-temp-policy.en.md](seat-temp-policy.en.md)）。
+The rule originates from a real incident in [agent-registry](https://github.com/elvuel/agent-registry): during multi-seat iteration the system drive was filled by temp artifacts and the main thread's work was interrupted. Background and motivation: [seat-temp-policy.md](seat-temp-policy.md) (English: [seat-temp-policy.en.md](seat-temp-policy.en.md)).
 
-## 仓库结构
+## Repository layout
 
-| 路径 | 内容 |
+| Path | Contents |
 |---|---|
-| [core/normative-core.md](core/normative-core.md) | 规范内核：N1–N13 不变量，各带证伪方式。无代码。 |
-| [impl/](impl/) | 三份参考实现（PowerShell 5.1 / POSIX sh / Python 3），同一 CLI 契约。 |
-| [matrix/adapters.md](matrix/adapters.md) | 适配矩阵：各 harness 注入点、依赖、状态、已知失败。 |
-| [tests/conformance.py](tests/conformance.py) | 行为验收套件：每条不变量至少一个场景，三实现同跑。 |
-| [.github/workflows/conformance.yml](.github/workflows/conformance.yml) | ubuntu / macos / windows 三 runner 跑同一套 suite。 |
-| [SKILL.md](SKILL.md) | 技能包：触发条件与调用程序，供 harness 检索调用。 |
+| [core/normative-core.md](core/normative-core.md) | Normative core: invariants N1–N13, each with a falsification test. No code. |
+| [impl/](impl/) | Three reference implementations (PowerShell 5.1 / POSIX sh / Python 3), one CLI contract. |
+| [matrix/adapters.md](matrix/adapters.md) | Adapter matrix: per-harness injection point, dependencies, status, known failures. |
+| [tests/conformance.py](tests/conformance.py) | Behavioral conformance suite: at least one scenario per invariant, all three impls run against it. |
+| [.github/workflows/conformance.yml](.github/workflows/conformance.yml) | Same suite on ubuntu / macos / windows runners. |
+| [SKILL.md](SKILL.md) | Skill package: trigger conditions and call procedure, for harness retrieval. |
 
-## 用法
+## Usage
 
 ```
 seattemp ref     -Seat <id> [-Dir <path>] [-Consumer <id>]... [-Root <path>]
@@ -27,81 +29,83 @@ seattemp gc      -Seat <id> [-RunningSeats <id>]... [-Root <path>]
 seattemp janitor [-Root <path>] [-OlderThanDays <n>] [-SweepTemp] [-SweepOrphans] [-DryRun]
 ```
 
-Root 解析顺序：`-Root` → `$SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`。临时产物写 `<Root>/seat-<seatId>/`，账本在 `<Root>/ledger.json`。
+Root resolution order: `-Root` → `$SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`. Temp artifacts go to `<Root>/seat-<seatId>/`; the ledger is `<Root>/ledger.json`.
 
-## 安装与使用
+## Install & usage
 
-**作为 SKILL（Claude Code）**：把本仓库 clone 后，将 `SKILL.md` 放入技能的检索路径，例如 `.claude/skills/seat-temp-gc/SKILL.md`；或整仓库作为 plugin 安装。description 行即检索入口。
+**As a SKILL (Claude Code)**: clone this repo and place `SKILL.md` in a skill search path, e.g. `.claude/skills/seat-temp-gc/SKILL.md`; or install the whole repo as a plugin. The description line is the retrieval entry point.
 
-**作为常驻规则（任意 harness）**：把 [seat-temp-policy.en.md](seat-temp-policy.en.md) 里的 paste block 整块粘进该 harness 的 `AGENTS.md`。
+**As a standing rule (any harness)**: paste the block from [seat-temp-policy.en.md](seat-temp-policy.en.md) into that harness's `AGENTS.md`.
 
-**对话式使用**：首选提法是点名技能——「使用 agent-temp-hygiene skill」或「启用 agent-temp-hygiene skill」；之后用自然语言说要求，它按本技能执行。
+**Conversational use**: the preferred phrasing names the skill — "use the agent-temp-hygiene skill" or "enable the agent-temp-hygiene skill" — then state the request in plain language; it executes per this skill.
 
-> 你：「使用 agent-temp-hygiene skill，刚才那几个跑测试的子席位已经关了，临时目录清一下，别动还在跑的。」
-> agent：按技能执行——登记在案、无在场引用的席位目录删除；仍在场的保留。执行 `seattemp gc -Seat pytest-run -RunningSeats lint` 等。
+> You: "use the agent-temp-hygiene skill — the test sub-seats are closed now; clean their temp dirs but leave the ones still running."
+> Agent: reclaims seats with no live consumer, keeps live ones. Runs e.g. `seattemp gc -Seat pytest-run -RunningSeats lint`.
 
-> 你：「C 盘又满了，看看是不是席位临时目录堆的。」
-> agent：列 `<Root>` 下各席位目录与账本对照，报出无主目录，必要时 `seattemp janitor -SweepOrphans`。
+> You: "C: is full again — is it seat temp dirs piling up?"
+> Agent: lists seat dirs under `<Root>` against the ledger, reports orphans, runs `seattemp janitor -SweepOrphans` if needed.
 
-触发词不限；技能靠 description 检索，对话里提到"席位/临时目录/清理"即命中。
+Trigger wording is free; the skill is retrieved by its description, so mentioning seats / temp dirs / cleanup in conversation hits it.
 
-**约定清理方式**：对话开始或中途都可以把约定说死，agent 照办并写进当次会话的约定。
+**Agreeing on cleanup mode**: state the convention at the start of a conversation or mid-way; the agent honors it for that session.
 
-> 你：「这次会话临时目录统一用 <非系统盘>/.seat-tmp，别用系统盘；清理方式不用定时，席位关闭即清；有在场引用的推迟。」
-> agent：记为本次约定：Root=<非系统盘>/.seat-tmp；触发=席位完成+无在场引用；不启用 janitor 定时。
+> You: "for this session use <non-system-drive>/.seat-tmp as the temp root, not the system drive; no scheduled cleanup — reclaim on seat close; defer when referenced."
+> Agent: records session convention: Root=<non-system-drive>/.seat-tmp; trigger=seat finished + no live consumer; janitor scheduling off.
 
-> 你：「中途改一下：这轮产物大，改定时兜底，每 30 分钟扫一次超龄项。」
-> agent：追加约定：janitor -SweepTemp -OlderThanDays 0 每 30 分钟；主触发不变。
+> You: "change mid-way: this round's artifacts are big, add a scheduled fallback, sweep over-age items every 30 min."
+> Agent: appends convention: janitor -SweepTemp every 30 min; primary trigger unchanged.
 
-约定优先级：会话内明确约定 > 技能默认（事件触发、无定时）。没约定时按技能默认走。
+Precedence: explicit in-session convention > skill default (event-driven, no scheduling). With no convention, the skill default applies.
 
-**作为 CLI 直接使用**：选一份实现执行，无需安装。
+**As a CLI directly**: run any implementation; nothing to install.
 
 ```
-# 生产席位登记产物目录
+# producer seat registers its artifact dir
 python impl/python/seattemp.py ref -Seat build -Dir ./work/tmp/build
 
-# 消费席位登记依赖
+# consumer seat registers its dependency
 python impl/python/seattemp.py ref -Seat build -Consumer test
 
-# build 完成、test 仍在场 → 保留
+# build finished, test still live → keep
 python impl/python/seattemp.py gc -Seat build -RunningSeats test
 
-# test 也完成 → 回收
+# test finished too → reclaim
 python impl/python/seattemp.py gc -Seat build
 ```
 
-PowerShell 宿主用 `impl/powershell/seattemp.ps1`，POSIX 宿主用 `impl/posix/seattemp.sh`（需 jq）。Root 默认 `<cwd>/.seat-tmp`，可用 `-Root` 或环境变量 `SEAT_TMP_ROOT` 覆盖；建议放非系统盘并加进 .gitignore。
+PowerShell hosts use `impl/powershell/seattemp.ps1`; POSIX hosts use `impl/posix/seattemp.sh` (needs jq). Root defaults to `<cwd>/.seat-tmp`, overridable via `-Root` or `SEAT_TMP_ROOT`; prefer a non-system drive and gitignore it.
 
-**处理历史日志**：回收记录在 `history.log`，可看、可清、可换地方存。
+**Handling the history log**: reclaim records live in `history.log` — view, clear, or store elsewhere.
 
 ```
-# 看历史（默认 <Root>/history.log）
+# view history (default <Root>/history.log)
 python impl/python/seattemp.py history
 
-# 存到技能安装目录，跨项目保留
-python impl/python/seattemp.py gc -Seat build -History <skill目录>/history.log
+# keep it in the skill's install dir, across projects
+python impl/python/seattemp.py gc -Seat build -History <skill-dir>/history.log
 
-# 清掉本项目的历史
+# clear this project's history
 python impl/python/seattemp.py history -Clear
 ```
 
 
-## 跑验收
+## Running conformance
 
 ```
 python tests/conformance.py
 ```
 
-缺依赖的实现记 SKIP，不算 PASS 也不算 FAIL。已知抖动经 `KNOWN_FLAKES="impl:invariant"` 显式豁免：打印但不计红。
+Implementations with missing dependencies are recorded as SKIP, never PASS or FAIL. Known flakes are exempted explicitly via `KNOWN_FLAKES="impl:invariant"`: printed, not counted as red.
 
-## 当前验证状态
+## Current verification status
 
-| 实现 / 平台 | 结果 |
+| Implementation / platform | Result |
 |---|---|
 | Python | 12/12 |
 | PowerShell 5.1 | 12/12 |
-| POSIX（Linux/WSL） | 12/12 |
-| POSIX（git-bash/Windows） | 11/12，N12 偶发抖动（Windows bash 特有） |
+| POSIX (Linux/WSL) | 12/12 |
+| POSIX (git-bash/Windows) | 11/12, N12 intermittent flake (git-bash specific) |
 
-细节与绕法见 [tests/README.md](tests/README.md) 与 [matrix/adapters.md](matrix/adapters.md)。
+Details and workarounds: [tests/README.md](tests/README.md) and [matrix/adapters.md](matrix/adapters.md).
+
+Chinese original: [README.md](README.md). Agent-facing guide: [AGENTS.md](AGENTS.md).
