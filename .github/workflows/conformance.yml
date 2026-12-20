@@ -1,0 +1,40 @@
+name: conformance
+
+# 三平台跑同一套行为验收套件（tests/conformance.py）。
+# 矩阵即 matrix/adapters.md 的证据来源：任一平台红，对应格子不得标"已验证"。
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  conformance:
+    name: conformance (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: install jq (unix runners)
+        if: runner.os != 'Windows'
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            brew install jq
+          else
+            sudo apt-get update && sudo apt-get install -y jq
+          fi
+
+      - name: run conformance suite
+        run: python tests/conformance.py
+
+      - name: suite failed
+        if: failure()
+        run: echo "see tests/README.md for the known-failure table" >&2
