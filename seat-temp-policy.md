@@ -1,5 +1,8 @@
 # Seat Temp Policy — 席位临时文件规则（便携版）
 
+> **历史记录，不是规范。** 规范内核已移至 [core/normative-core.md](core/normative-core.md)，实现见 [impl/](impl/)，验收见 [tests/](tests/)。
+> 本文件保留为规则的起源与事故记录（背景与动机、旧版内嵌脚本）。粘贴块已对齐新 CLI（`seattemp ref/gc/janitor`）。
+
 > 用途：作为 **skill** 或写入其它 harness 的 **AGENTS.md** 的规则块。
 > 目标：多代理/多席位协作时，临时文件不堆积、吃满系统盘。
 > 与落盘位置无关：清理由“席位完成 + 无在场引用”触发，而非按天、按盘。
@@ -66,9 +69,9 @@ if(-not $ref){
 ```md
 ## Seat Temp Policy
 - 临时产物写 <workspace>/.seat-tmp/seat-<id>/，勿丢系统 %TEMP%。
-- 生产登记 seat_ref -Seat <id> -Dir <path>；消费登记 seat_ref -Seat <producer> -Consumer <self>。
-- 席位完成即 seat_gc -Seat <finished> -RunningSeats <在场席位>；无引用则删其目录，有引用待最后 consumer。
-- 账本 .seat-tmp/ledger.json；脚本见 scripts/（PS5.1 兼容）。
+- 生产登记 seattemp ref -Seat <id> -Dir <path>；消费登记 seattemp ref -Seat <producer> -Consumer <self>。
+- 席位完成即 seattemp gc -Seat <finished> -RunningSeats <在场席位>；无引用则删其目录，有引用待最后 consumer。
+- 账本 .seat-tmp/ledger.json；实现见 impl/（PS5.1 / POSIX / Python 3）。
 ```
 
 ## 适配说明
