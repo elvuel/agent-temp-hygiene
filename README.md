@@ -53,6 +53,19 @@ python impl/python/seattemp.py gc -Seat build
 
 PowerShell 宿主用 `impl/powershell/seattemp.ps1`，POSIX 宿主用 `impl/posix/seattemp.sh`（需 jq）。Root 默认 `<cwd>/.seat-tmp`，可用 `-Root` 或环境变量 `SEAT_TMP_ROOT` 覆盖；建议放非系统盘并加进 .gitignore。
 
+**处理历史日志**：回收记录在 `history.log`，可看、可清、可换地方存。
+
+```
+# 看历史（默认 <Root>/history.log）
+python impl/python/seattemp.py history
+
+# 存到技能安装目录，跨项目保留
+python impl/python/seattemp.py gc -Seat build -History <skill目录>/history.log
+
+# 清掉本项目的历史
+python impl/python/seattemp.py history -Clear
+```
+
 **对话式使用**：不必记命令，直接对 agent 说自然语言，它按本技能执行。
 
 > 你：「刚才那几个跑测试的子席位已经关了，临时目录清一下，别动还在跑的。」

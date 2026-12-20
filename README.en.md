@@ -51,6 +51,19 @@ python impl/python/seattemp.py gc -Seat build
 
 PowerShell hosts use `impl/powershell/seattemp.ps1`; POSIX hosts use `impl/posix/seattemp.sh` (needs jq). Root defaults to `<cwd>/.seat-tmp`, overridable via `-Root` or `SEAT_TMP_ROOT`; prefer a non-system drive and gitignore it.
 
+**Handling the history log**: reclaim records live in `history.log` — view, clear, or store elsewhere.
+
+```
+# view history (default <Root>/history.log)
+python impl/python/seattemp.py history
+
+# keep it in the skill's install dir, across projects
+python impl/python/seattemp.py gc -Seat build -History <skill-dir>/history.log
+
+# clear this project's history
+python impl/python/seattemp.py history -Clear
+```
+
 **Conversational use**: no commands to memorize — speak to the agent and it executes per this skill.
 
 > You: "the test sub-seats are closed now; clean their temp dirs but leave the ones still running."
