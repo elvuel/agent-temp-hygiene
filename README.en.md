@@ -64,9 +64,9 @@ python impl/python/seattemp.py gc -Seat build -History <skill-dir>/history.log
 python impl/python/seattemp.py history -Clear
 ```
 
-**Conversational use**: no commands to memorize — speak to the agent and it executes per this skill.
+**Conversational use**: the preferred phrasing names the skill — "use the agent-temp-hygiene skill" or "enable the agent-temp-hygiene skill" — then state the request in plain language; it executes per this skill.
 
-> You: "the test sub-seats are closed now; clean their temp dirs but leave the ones still running."
+> You: "use the agent-temp-hygiene skill — the test sub-seats are closed now; clean their temp dirs but leave the ones still running."
 > Agent: reclaims seats with no live consumer, keeps live ones. Runs e.g. `seattemp gc -Seat pytest-run -RunningSeats lint`.
 
 > You: "C: is full again — is it seat temp dirs piling up?"
