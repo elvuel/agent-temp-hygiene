@@ -67,13 +67,8 @@ if(-not $ref){
 ```
 
 ## AGENTS.md 粘贴块
-```md
-## Seat Temp Policy
-- 临时产物写 <workspace>/.seat-tmp/seat-<id>/，勿丢系统临时目录。
-- 生产登记 seattemp ref -Seat <id> -Dir <path>；消费登记 seattemp ref -Seat <producer> -Consumer <self>。
-- 席位完成即 seattemp gc -Seat <finished> -RunningSeats <在场席位>；无引用则删其目录，有引用待最后 consumer。
-- 账本 .seat-tmp/ledger.json；实现见 impl/（PS5.1 / POSIX / Python 3）。
-```
+
+见英文版 [seat-temp-policy.en.md](seat-temp-policy.en.md) 的 paste block（harness-facing 只允许英文，见 AGENTS.md 的 Language 节）。此处不再重复，避免分叉。
 
 ## 适配说明
 - `<SEAT-TMP-ROOT>` 换成目标 harness 的工作区/非系统盘路径；脚本用 `-SeatTmp` 传。
