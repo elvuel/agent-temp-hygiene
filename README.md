@@ -53,6 +53,16 @@ python impl/python/seattemp.py gc -Seat build
 
 PowerShell 宿主用 `impl/powershell/seattemp.ps1`，POSIX 宿主用 `impl/posix/seattemp.sh`（需 jq）。Root 默认 `<cwd>/.seat-tmp`，可用 `-Root` 或环境变量 `SEAT_TMP_ROOT` 覆盖；建议放非系统盘并加进 .gitignore。
 
+**对话式使用**：不必记命令，直接对 agent 说自然语言，它按本技能执行。
+
+> 你：「刚才那几个跑测试的子席位已经关了，临时目录清一下，别动还在跑的。」
+> agent：登记在案、无在场引用的席位目录删除；仍在场的保留。执行 `seattemp gc -Seat pytest-run -RunningSeats lint` 等。
+
+> 你：「C 盘又满了，看看是不是席位临时目录堆的。」
+> agent：列 `<Root>` 下各席位目录与账本对照，报出无主目录，必要时 `seattemp janitor -SweepOrphans`。
+
+触发词不限；技能靠 description 检索，对话里提到"席位/临时目录/清理"即命中。
+
 ## 跑验收
 
 ```

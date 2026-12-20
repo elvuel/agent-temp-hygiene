@@ -51,6 +51,16 @@ python impl/python/seattemp.py gc -Seat build
 
 PowerShell hosts use `impl/powershell/seattemp.ps1`; POSIX hosts use `impl/posix/seattemp.sh` (needs jq). Root defaults to `<cwd>/.seat-tmp`, overridable via `-Root` or `SEAT_TMP_ROOT`; prefer a non-system drive and gitignore it.
 
+**Conversational use**: no commands to memorize — speak to the agent and it executes per this skill.
+
+> You: "the test sub-seats are closed now; clean their temp dirs but leave the ones still running."
+> Agent: reclaims seats with no live consumer, keeps live ones. Runs e.g. `seattemp gc -Seat pytest-run -RunningSeats lint`.
+
+> You: "C: is full again — is it seat temp dirs piling up?"
+> Agent: lists seat dirs under `<Root>` against the ledger, reports orphans, runs `seattemp janitor -SweepOrphans` if needed.
+
+Trigger wording is free; the skill is retrieved by its description, so mentioning seats / temp dirs / cleanup in conversation hits it.
+
 ## Running conformance
 
 ```
