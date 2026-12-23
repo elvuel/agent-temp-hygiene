@@ -37,6 +37,10 @@ Root 解析顺序：`-Root` → `$SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`。临时�
 
 ## 安装与使用
 
+**最快：让 harness 自己装。** 往你的 agent 里粘一行：
+
+> 把 `github.com/elvuel/agent-temp-hygiene` 的技能装到本项目的技能目录（Claude Code：`.claude/skills/seat-temp-hygiene/`；其它 harness 见下表），复制 `SKILL.md` 和你需要的 `impl/`，然后告诉我你写到了哪个路径。
+
 **作为 SKILL（Claude Code）**：把本仓库 clone 后，将 `SKILL.md` 放入技能的检索路径，例如 `.claude/skills/seat-temp-hygiene/SKILL.md`；或整仓库作为 plugin 安装。description 行即检索入口。
 
 **作为常驻规则（任意 harness）**：把 [seat-temp-policy.en.md](seat-temp-policy.en.md) 里的 paste block 整块粘进该 harness 的 `AGENTS.md`。

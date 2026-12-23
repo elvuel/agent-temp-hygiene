@@ -36,6 +36,10 @@ Root resolution order: `-Root` → `$SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`. Temp 
 
 ## Install & usage
 
+**Fastest: let the harness do it.** Paste one line into your agent:
+
+> Install the skill from `github.com/elvuel/agent-temp-hygiene` into this project's skill directory for you (Claude Code: `.claude/skills/seat-temp-hygiene/`; other harnesses: see the table below), copy `SKILL.md` and the `impl/` you need, then tell me the path you wrote to.
+
 **As a SKILL (Claude Code)**: clone this repo and place `SKILL.md` in a skill search path, e.g. `.claude/skills/seat-temp-hygiene/SKILL.md`; or install the whole repo as a plugin. The description line is the retrieval entry point.
 
 **As a standing rule (any harness)**: paste the block from [seat-temp-policy.en.md](seat-temp-policy.en.md) into that harness's `AGENTS.md`.
