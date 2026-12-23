@@ -1,5 +1,5 @@
 ---
-name: seat-temp-gc
+name: seat-temp-hygiene
 description: Harness-agnostic seat temp hygiene. Reclaim seat temp artifacts only when a seat has finished AND no live seat references its artifacts. Use when spawning/closing sub-agent seats that produce temp files, or when temp dirs are filling the system drive. Works in any harness that can run a shell command.
 ---
 

@@ -1,6 +1,6 @@
 # agent-temp-hygiene
 
-> **This is a SKILL** — `seat-temp-gc`, a harness-agnostic seat temp hygiene skill. The repo is its rule, implementations, matrix and test suite.
+> **This is a SKILL** — `seat-temp-hygiene`, a harness-agnostic seat temp hygiene skill. The repo is its rule, implementations, matrix and test suite.
 
 [![Conformance](https://github.com/elvuel/agent-temp-hygiene/actions/workflows/conformance.yml/badge.svg)](https://github.com/elvuel/agent-temp-hygiene/actions/workflows/conformance.yml)
 ![Platforms](https://img.shields.io/badge/platforms-windows%20%7C%20macOS%20%7C%20linux-blue)
@@ -36,7 +36,7 @@ Root resolution order: `-Root` → `$SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`. Temp 
 
 ## Install & usage
 
-**As a SKILL (Claude Code)**: clone this repo and place `SKILL.md` in a skill search path, e.g. `.claude/skills/seat-temp-gc/SKILL.md`; or install the whole repo as a plugin. The description line is the retrieval entry point.
+**As a SKILL (Claude Code)**: clone this repo and place `SKILL.md` in a skill search path, e.g. `.claude/skills/seat-temp-hygiene/SKILL.md`; or install the whole repo as a plugin. The description line is the retrieval entry point.
 
 **As a standing rule (any harness)**: paste the block from [seat-temp-policy.en.md](seat-temp-policy.en.md) into that harness's `AGENTS.md`.
 

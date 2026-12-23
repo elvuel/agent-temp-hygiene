@@ -1,6 +1,6 @@
 # agent-temp-hygiene
 
-> **这是一个 SKILL** —— `seat-temp-gc`，通用（harness-agnostic）的席位临时目录卫生技能。本仓库是它的规则、实现、矩阵与验收套件。
+> **这是一个 SKILL** —— `seat-temp-hygiene`，通用（harness-agnostic）的席位临时目录卫生技能。本仓库是它的规则、实现、矩阵与验收套件。
 
 [![Conformance](https://github.com/elvuel/agent-temp-hygiene/actions/workflows/conformance.yml/badge.svg)](https://github.com/elvuel/agent-temp-hygiene/actions/workflows/conformance.yml)
 ![Platforms](https://img.shields.io/badge/platforms-windows%20%7C%20macOS%20%7C%20linux-blue)
@@ -37,7 +37,7 @@ Root 解析顺序：`-Root` → `$SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`。临时�
 
 ## 安装与使用
 
-**作为 SKILL（Claude Code）**：把本仓库 clone 后，将 `SKILL.md` 放入技能的检索路径，例如 `.claude/skills/seat-temp-gc/SKILL.md`；或整仓库作为 plugin 安装。description 行即检索入口。
+**作为 SKILL（Claude Code）**：把本仓库 clone 后，将 `SKILL.md` 放入技能的检索路径，例如 `.claude/skills/seat-temp-hygiene/SKILL.md`；或整仓库作为 plugin 安装。description 行即检索入口。
 
 **作为常驻规则（任意 harness）**：把 [seat-temp-policy.en.md](seat-temp-policy.en.md) 里的 paste block 整块粘进该 harness 的 `AGENTS.md`。
 
