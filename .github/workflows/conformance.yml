@@ -32,10 +32,14 @@ jobs:
             sudo apt-get update && sudo apt-get install -y jq
           fi
 
+      - name: install jq (windows runner)
+        if: runner.os == 'Windows'
+        run: choco install jq -y --no-progress
+
       - name: run conformance suite
         env:
-          # POSIX 锁的已知抖动（见 matrix/adapters.md）；修好后删掉这行
-          KNOWN_FLAKES: posix:N12
+          # POSIX 锁的已知抖动仅 git-bash/Windows（见 matrix/adapters.md）；修好后删掉这行
+          KNOWN_FLAKES: ${{ runner.os == 'Windows' && 'posix:N12' || '' }}
         run: python tests/conformance.py
 
       - name: suite failed

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""seattemp.py — Seat Temp 参考实现（Python 3，仅标准库）
+"""seattemp.py —
+
+usage: seattemp.py ref|gc|janitor|history ... Seat Temp 参考实现（Python 3，仅标准库）
 
 规范：core/normative-core.md
 
@@ -70,7 +72,7 @@ class Lock:
                 return self
             except FileExistsError:
                 if time.monotonic() > deadline:
-                    raise SystemExit(f"seattemp: lock timeout ({self.path})")
+                    print(f"seattemp: lock timeout ({self.path})", file=sys.stderr); sys.exit(3)
                 try:
                     if time.time() - self.path.stat().st_mtime > LOCK_TIMEOUT:
                         os.unlink(self.path)
@@ -138,16 +140,16 @@ def cmd_gc(a):
             other["consumers"] = [c for c in other["consumers"] if c != a.Seat]
         write_ledger(root / "ledger.json", ledger)
         if was_registered:
-            hp = Path(a.History) if a.History else root / "history.log"   # N14
+            hp = Path(a.History or os.environ.get("SEAT_HISTORY") or (root / "history.log"))   # N14
             hp.parent.mkdir(parents=True, exist_ok=True)
             with open(hp, "a", encoding="utf-8") as fh:
                 fh.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} "
-                         f"seat={a.Seat} dir={directory} consumers={','.join(consumers)}\n")
+                         f"seat={a.Seat} dir={directory or ''} consumers={','.join(consumers)}\n")
 
 
 def cmd_history(a):
     root = resolve_root(a.Root)
-    hp = Path(a.History) if a.History else root / "history.log"   # N14
+    hp = Path(a.History or os.environ.get("SEAT_HISTORY") or (root / "history.log"))   # N14
     if a.Clear:
         hp.unlink(missing_ok=True)
     elif hp.exists():

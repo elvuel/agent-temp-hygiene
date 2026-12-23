@@ -16,7 +16,7 @@ The rule originates from a real incident in [agent-registry](https://github.com/
 
 | Path | Contents |
 |---|---|
-| [core/normative-core.md](core/normative-core.md) | Normative core: invariants N1–N13, each with a falsification test. No code. |
+| [core/normative-core.md](core/normative-core.md) | Normative core: invariants N1–N14, each with a falsification test. No code. |
 | [impl/](impl/) | Three reference implementations (PowerShell 5.1 / POSIX sh / Python 3), one CLI contract. |
 | [matrix/adapters.md](matrix/adapters.md) | Adapter matrix: per-harness injection point, dependencies, status, known failures. |
 | [tests/conformance.py](tests/conformance.py) | Behavioral conformance suite: at least one scenario per invariant, all three impls run against it. |
@@ -29,6 +29,7 @@ The rule originates from a real incident in [agent-registry](https://github.com/
 seattemp ref     -Seat <id> [-Dir <path>] [-Consumer <id>]... [-Root <path>]
 seattemp gc      -Seat <id> [-RunningSeats <id>]... [-Root <path>]
 seattemp janitor [-Root <path>] [-OlderThanDays <n>] [-SweepTemp] [-SweepOrphans] [-DryRun]
+seattemp history  [-History <path>] [-Clear] [-Root <path>]
 ```
 
 Root resolution order: `-Root` → `$SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`. Temp artifacts go to `<Root>/seat-<seatId>/`; the ledger is `<Root>/ledger.json`.
@@ -75,7 +76,7 @@ python impl/python/seattemp.py gc -Seat build -RunningSeats test
 python impl/python/seattemp.py gc -Seat build
 ```
 
-PowerShell hosts use `impl/powershell/seattemp.ps1`; POSIX hosts use `impl/posix/seattemp.sh` (needs jq). Root defaults to `<cwd>/.seat-tmp`, overridable via `-Root` or `SEAT_TMP_ROOT`; prefer a non-system drive and gitignore it.
+PowerShell hosts use `impl/powershell/seattemp.ps1` (add `-ExecutionPolicy Bypass` when the policy is Restricted); POSIX hosts use `impl/posix/seattemp.sh` (needs jq). Root defaults to `<cwd>/.seat-tmp`, overridable via `-Root` or `SEAT_TMP_ROOT`; prefer a non-system drive and gitignore it.
 
 **Handling the history log**: reclaim records live in `history.log` — view, clear, or store elsewhere.
 
@@ -103,10 +104,10 @@ Implementations with missing dependencies are recorded as SKIP, never PASS or FA
 
 | Implementation / platform | Result |
 |---|---|
-| Python | 12/12 |
-| PowerShell 5.1 | 12/12 |
-| POSIX (Linux/WSL) | 12/12 |
-| POSIX (git-bash/Windows) | 11/12, N12 intermittent flake (git-bash specific) |
+| Python | 16/16 |
+| PowerShell 5.1 | 16/16 |
+| POSIX (Linux/WSL) | 16/16 |
+| POSIX (git-bash/Windows) | 15/16, N12 intermittent flake (git-bash specific) |
 
 Details and workarounds: [tests/README.md](tests/README.md) and [matrix/adapters.md](matrix/adapters.md).
 

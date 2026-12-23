@@ -58,7 +58,7 @@ Root resolution: `-Root` → `$SEAT_TMP_ROOT` → `<cwd>/.seat-tmp`. Ledger: `<R
 
 ## Invariants
 
-N1–N13 in `core/normative-core.md`, each with a falsification test. `tests/conformance.py` runs all three implementations against them; CI runs the same suite on ubuntu / macos / windows.
+N1–N14 in `core/normative-core.md`, each with a falsification test. `tests/conformance.py` runs all three implementations against them; CI runs the same suite on ubuntu / macos / windows.
 
 ## Not in this skill
 

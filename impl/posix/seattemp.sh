@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# seattemp.sh — Seat Temp 参考实现（POSIX sh / bash）
+# seattemp.sh —
+# usage: seattemp.sh ref|gc|janitor|history ... Seat Temp 参考实现（POSIX sh / bash）
 # 规范：core/normative-core.md
 # 硬依赖：jq（见 matrix/adapters.md 的依赖列）
 #
@@ -67,7 +68,14 @@ release() { rm -f "$LOCK" 2>/dev/null || true; }
 
 # --- N9：损坏容错 ---
 # 去掉可能的 BOM（PowerShell 实现写出的账本带 BOM，jq 不识别）
-ledger_raw() { sed '1s/^\xEF\xBB\xBF//' "$LP" 2>/dev/null || true; }
+ledger_raw() {
+  # BSD sed does not understand \xHH; strip BOM by byte prefix instead
+  if [ "$(head -c3 "$LP" 2>/dev/null | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then
+    tail -c +4 "$LP" 2>/dev/null || true
+  else
+    cat "$LP" 2>/dev/null || true
+  fi
+}
 ledger_or_empty() {
   local raw; raw=$(ledger_raw)
   if [ -n "$raw" ] && printf '%s' "$raw" | jq -e . >/dev/null 2>&1; then printf '%s' "$raw"; else echo '{}'; fi
@@ -80,6 +88,8 @@ rm_seat_dir() {
   if [ "$DRY" -eq 1 ]; then echo "[dry] rm -rf $t"; return 0; fi
   rm -rf "$t" 2>/dev/null || true
 }
+
+command -v jq >/dev/null 2>&1 || { echo "seattemp: jq required (brew/apt install jq), or use impl/python/seattemp.py" >&2; exit 2; }
 
 case "$VERB" in
 ref)
@@ -124,7 +134,7 @@ gc)
   jq --arg s "$SEAT" 'del(.[$s]) | with_entries(.value.consumers |= map(select(. != $s)))' \
     <<<"$CUR" > "$LP.tmp" && mv "$LP.tmp" "$LP"
   # N14：只有登记过的席位才算回收，才追加历史行
-  HP="${HIST:-$ROOT/history.log}"   # N14
+  HP="${HIST:-${SEAT_HISTORY:-$ROOT/history.log}}"   # N14
   mkdir -p "$(dirname "$HP")"
   if jq -e --arg s "$SEAT" 'has($s)' <<<"$CUR" >/dev/null 2>&1; then
     echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) seat=$SEAT dir=$DIRV consumers=$(echo $CONS | tr ' ' ',')" >> "$HP"
@@ -132,7 +142,7 @@ gc)
   ;;
 
 history)
-  HP="${HIST:-$ROOT/history.log}"   # N14
+  HP="${HIST:-${SEAT_HISTORY:-$ROOT/history.log}}"   # N14
   if [ "$CLEAR" -eq 1 ]; then rm -f "$HP"; elif [ -f "$HP" ]; then cat "$HP"; fi
   ;;
 

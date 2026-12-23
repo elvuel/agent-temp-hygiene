@@ -18,7 +18,7 @@ English: [README.md](README.md)
 
 | 路径 | 内容 |
 |---|---|
-| [core/normative-core.md](core/normative-core.md) | 规范内核：N1–N13 不变量，各带证伪方式。无代码。 |
+| [core/normative-core.md](core/normative-core.md) | 规范内核：N1–N14 不变量，各带证伪方式。无代码。 |
 | [impl/](impl/) | 三份参考实现（PowerShell 5.1 / POSIX sh / Python 3），同一 CLI 契约。 |
 | [matrix/adapters.md](matrix/adapters.md) | 适配矩阵：各 harness 注入点、依赖、状态、已知失败。 |
 | [tests/conformance.py](tests/conformance.py) | 行为验收套件：每条不变量至少一个场景，三实现同跑。 |
@@ -77,7 +77,7 @@ python impl/python/seattemp.py gc -Seat build -RunningSeats test
 python impl/python/seattemp.py gc -Seat build
 ```
 
-PowerShell 宿主用 `impl/powershell/seattemp.ps1`，POSIX 宿主用 `impl/posix/seattemp.sh`（需 jq）。Root 默认 `<cwd>/.seat-tmp`，可用 `-Root` 或环境变量 `SEAT_TMP_ROOT` 覆盖；建议放非系统盘并加进 .gitignore。
+PowerShell 宿主用 `impl/powershell/seattemp.ps1`（默认执行策略 Restricted 时加 `-ExecutionPolicy Bypass`），POSIX 宿主用 `impl/posix/seattemp.sh`（需 jq）。Root 默认 `<cwd>/.seat-tmp`，可用 `-Root` 或环境变量 `SEAT_TMP_ROOT` 覆盖；建议放非系统盘并加进 .gitignore。
 
 **处理历史日志**：回收记录在 `history.log`，可看、可清、可换地方存。
 

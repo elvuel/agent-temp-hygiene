@@ -4,7 +4,7 @@ This repo is a **rule** plus its verifiable form: a normative core (prose), thre
 
 ## Layers and ownership
 
-- [core/normative-core.md](core/normative-core.md) — the normative core. Invariants N1–N13, each with a falsification test. **Only this file may change semantics.**
+- [core/normative-core.md](core/normative-core.md) — the normative core. Invariants N1–N14, each with a falsification test. **Only this file may change semantics.**
 - [impl/](impl/) — three implementations (PowerShell 5.1 / POSIX sh / Python 3), one CLI contract. **No right to change semantics**; if the core is under-specified, file a ticket back, do not weaken it in place.
 - [matrix/adapters.md](matrix/adapters.md) — adapter matrix and known failures. Blank cells and "unverified" do not count as support.
 - [tests/conformance.py](tests/conformance.py) — the conformance suite. It is the semantic arbiter: when impl and adapter disagree about what counts as passing, look here.

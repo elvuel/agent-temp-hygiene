@@ -1,4 +1,5 @@
-# seattemp.ps1 — Seat Temp 参考实现（PowerShell 5.1 兼容）
+# seattemp.ps1 —
+# usage: seattemp.ps1 ref|gc|janitor|history ... Seat Temp 参考实现（PowerShell 5.1 兼容）
 # 规范：core/normative-core.md
 <#
   seattemp ref     -Seat <id> [-Dir <path>] [-Consumer <id>]... [-Root <path>]
@@ -33,6 +34,7 @@ $LockPath   = Join-Path $Root '.lock'
 # --- N12：排他锁（mkdir 原子性），30s 陈旧可破 ---
 function Enter-SeatLock {
   param([string]$Path, [string]$RootDir, [int]$TimeoutSec = 30)
+  if (Test-Path -LiteralPath $RootDir -PathType Leaf) { throw "seattemp: root is not a directory ($RootDir)" }
   if (-not (Test-Path -LiteralPath $RootDir)) {
     New-Item -ItemType Directory -Path $RootDir -Force | Out-Null
   }
@@ -40,7 +42,7 @@ function Enter-SeatLock {
   while ($true) {
     try { New-Item -ItemType File -Path $Path -ErrorAction Stop | Out-Null; return }
     catch {
-      if ($sw.Elapsed.TotalSeconds -gt $TimeoutSec) { throw "seattemp: lock timeout ($Path)" }
+      if ($sw.Elapsed.TotalSeconds -gt $TimeoutSec) { [Console]::Error.WriteLine("seattemp: lock timeout ($Path)"); exit 3 }
       $it = Get-Item -LiteralPath $Path -ErrorAction SilentlyContinue
       if ($it -and ((Get-Date) - $it.LastWriteTime).TotalSeconds -gt $TimeoutSec) {
         Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue
@@ -73,7 +75,6 @@ function Read-Ledger {
 
 function Write-Ledger {
   param([string]$Path, $Ledger)
-  # 无 BOM：PS5.1 的 Set-Content -Encoding utf8 会写 BOM，导致 Python/jq 读不回（跨实现互操作）
   # PS5.1 的 Set-Content -Encoding utf8 带 BOM；读取侧须容忍（见 impl/README.md 互操作约定）
   # 临时文件 + 原子替换：避免并发下截断成 0 字节；IOException 重试
   $tmp = "$Path.$PID.tmp"
@@ -138,9 +139,11 @@ switch ($Verb) {
       }
       Write-Ledger -Path $LedgerPath -Ledger $h
       if ($wasRegistered) {
-        $hp = if ($History) { $History } else { Join-Path $Root 'history.log' }   # N14
-        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $hp) | Out-Null
-        Add-Content -LiteralPath $hp -Value ("$(Get-Date -Format o) seat=$Seat dir=$dir consumers=$($consumers -join ',')")
+        $hp = if ($History) { $History } else { if ($env:SEAT_HISTORY) { $env:SEAT_HISTORY } else { Join-Path $Root 'history.log' } }   # N14
+        $par = Split-Path -Parent $hp
+        if ($par) { New-Item -ItemType Directory -Force -Path $par | Out-Null }
+        $line = ((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')) + " seat=$Seat dir=$dir consumers=$($consumers -join ',')"
+        [IO.File]::AppendAllText($hp, $line + [Environment]::NewLine, (New-Object Text.UTF8Encoding($false)))
       }
     } finally { Release-SeatLock -Path $LockPath }
   }

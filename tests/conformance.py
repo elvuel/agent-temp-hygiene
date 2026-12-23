@@ -205,6 +205,8 @@ def n14_history_log(t):
     t.impl.run("ref", t.root, seat="h1", directory=str(d), consumers=["c"])
     t.impl.run("gc", t.root, seat="h1", running=["c"])   # 推迟：不应写历史
     assert not (t.root / "history.log").exists(), "deferred reclaim wrote history"
+    t.impl.run("gc", t.root, seat="h1", extra=["-DryRun"])  # dry-run 不写历史
+    assert not (t.root / "history.log").exists(), "dry-run wrote history"
     t.impl.run("gc", t.root, seat="h1")                  # 真回收
     log = (t.root / "history.log").read_text(encoding="utf-8-sig")
     assert "seat=h1" in log, log
@@ -232,6 +234,25 @@ def n15_history_clear_and_override(t):
     assert not (t.root / "history.log").exists()
 
 
+def n16_seat_history_env(t):
+    d = t.root / "out"
+    d.mkdir()
+    alt = t.root / "envhist" / "history.log"
+    import os
+    old = os.environ.get("SEAT_HISTORY")
+    os.environ["SEAT_HISTORY"] = str(alt).replace("\\", "/") if t.impl.name == "posix" else str(alt)
+    try:
+        t.impl.run("ref", t.root, seat="e1", directory=str(d))
+        t.impl.run("gc", t.root, seat="e1")
+    finally:
+        if old is None:
+            os.environ.pop("SEAT_HISTORY", None)
+        else:
+            os.environ["SEAT_HISTORY"] = old
+    assert alt.exists(), "SEAT_HISTORY override ignored"
+    assert not (t.root / "history.log").exists()
+
+
 SCENARIOS = [
     ("N1/N2", "产物登记", n1_n2_dir_recorded),
     ("N3", "依赖去重", n3_consumer_dedupe),
@@ -247,6 +268,7 @@ SCENARIOS = [
     ("N13", "退出码", n13_exit_codes),
     ("N14", "历史日志", n14_history_log),
     ("N14b", "历史清除与覆盖路径", n15_history_clear_and_override),
+    ("N14c", "SEAT_HISTORY 环境覆盖", n16_seat_history_env),
 ]
 
 

@@ -1,6 +1,6 @@
 # 参考实现（Reference Implementation）
 
-规范：[../core/normative-core.md](../core/normative-core.md)。三份实现暴露**同一 CLI 契约**，行为须逐条一致，由同一套 conformance suite 裁决（suite 尚未编写）。
+规范：[../core/normative-core.md](../core/normative-core.md)。三份实现暴露**同一 CLI 契约**，行为须逐条一致，由同一套 conformance suite 裁决（suite 见 tests/conformance.py）。
 
 | 实现 | 入口 | 依赖 |
 |---|---|---|
@@ -13,6 +13,7 @@
 ```
 seattemp ref     -Seat <id> [-Dir <path>] [-Consumer <id>]... [-Root <path>]
 seattemp gc      -Seat <id> [-RunningSeats <id>]... [-Root <path>]
+seattemp history
 seattemp janitor [-Root <path>] [-OlderThanDays <n>] [-SweepTemp] [-SweepOrphans] [-DryRun]
 ```
 
