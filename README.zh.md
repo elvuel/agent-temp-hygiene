@@ -14,6 +14,12 @@ English: [README.md](README.md)
 
 规则源自 [agent-registry](https://github.com/elvuel/agent-registry) 多席位迭代期间系统盘被临时产物吃满、中断主线程的真实事故；背景与动机见 [seat-temp-policy.md](seat-temp-policy.md)（英文版 [seat-temp-policy.en.md](seat-temp-policy.en.md)）。
 
+## 建议改用 seat-protocol-skill
+
+若你本来就在做多席位协作，请改用 [seat-protocol-skill](https://github.com/elvuel/seat-protocol-skill)。它已把本规则吸收为其规则 12（双条件回收、注册制引用、幂等、锁与坏账本语义），自带 Python runner 与验收套件，并且本就拥有这条规则所依赖的周边机制：写域、心跳、归档、临时根解析。两个 skill 同时问临时根与引用语义，正是本仓规则要消除的双源问题。
+
+本仓保留为归档：三套实现矩阵（PowerShell 5.1 / POSIX / Python）、各 harness 适配器矩阵、以及带起源事故的历史政策。
+
 ## 仓库结构
 
 | 路径 | 内容 |
