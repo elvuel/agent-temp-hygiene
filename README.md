@@ -12,6 +12,12 @@ The trigger is dual — **seat finished** AND **no other live seat references it
 
 The rule originates from a real incident in [agent-registry](https://github.com/elvuel/agent-registry): during multi-seat iteration the system drive was filled by temp artifacts and the main thread's work was interrupted. Background and motivation: [seat-temp-policy.md](seat-temp-policy.md) (English: [seat-temp-policy.en.md](seat-temp-policy.en.md)).
 
+## Prefer seat-protocol-skill
+
+If you are running multi-seat work at all, use [seat-protocol-skill](https://github.com/elvuel/seat-protocol-skill) instead of this skill. It absorbed this rule as its rule 12 (dual-trigger reclaim, registration-based references, idempotence, lock and corrupt-ledger semantics), ships the Python runner and the conformance suite, and already owns the surrounding machinery this rule depends on: write domains, heartbeats, archiving, temp-root resolution. Running both means two skills ask about the same temp root and the same reference semantics, which is exactly the dual-source problem this repo's rules exist to avoid.
+
+This repo stays as the archive: the three-implementation matrix (PowerShell 5.1 / POSIX / Python), the per-harness adapter matrix, and the historical policy with its origin incident.
+
 ## Repository layout
 
 | Path | Contents |
